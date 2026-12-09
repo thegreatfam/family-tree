@@ -128,6 +128,8 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 .card .ph img,.card .ph span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:color-mix(in srgb,var(--gc) 16%,var(--paper));border:3px solid var(--paper);font:600 26px Fraunces,Georgia,serif;color:var(--gc)}
 .card .rip{position:absolute;right:-2px;bottom:0;width:26px;height:26px;border-radius:50%;background:light-dark(#1d1d1d,#e8e8e8);color:var(--paper);font:700 15px/26px Georgia,serif;font-style:normal;border:2px solid var(--paper)}
 .card .nm{margin-top:10px;font:600 15px/1.2 Fraunces,Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .nm{-webkit-line-clamp:1}
+.card .sub{font-size:11.5px;line-height:1.3;color:var(--mut);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
 .card .yr{margin-top:auto;font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .card.dead .ci{background:color-mix(in srgb,var(--paper) 86%,var(--n))}
 .card.dead .ph img{filter:grayscale(1) contrast(.95)}
@@ -148,7 +150,7 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 #sbWho span{display:grid;line-height:1.2;overflow:hidden}#sbWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbWho small{color:var(--mut)}
 .sb-acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .sb-acts .btn{min-height:40px;padding:0 12px;font-size:14px}
-@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
+@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:600 12px Fraunces,Georgia,serif;color:#fff}
 @media print{.ui,.zoom,#selbar{display:none!important}body{height:auto;overflow:visible}#stage{background:none}}
 </style>
@@ -196,14 +198,15 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 .th-future .card{perspective:none}
 .th-future .fl{animation:pop .5s cubic-bezier(.2,1.4,.4,1) backwards}
 .th-future .ci{background:none;border:0;box-shadow:none;padding:0;transform:none;border-radius:0}
-.th-future .card .ph{width:104px;height:104px;margin-top:8px;padding:5px;background:radial-gradient(circle,color-mix(in srgb,var(--gc) 30%,transparent),transparent 70%);box-shadow:0 0 34px -6px color-mix(in srgb,var(--gc) 75%,transparent);transition:scale .35s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.th-future .card .sub{color:#9fb8dd;font-size:11px;text-shadow:0 1px 2px #000}
+.th-future .card .ph{width:96px;height:96px;margin-top:6px;padding:5px;background:radial-gradient(circle,color-mix(in srgb,var(--gc) 30%,transparent),transparent 70%);box-shadow:0 0 34px -6px color-mix(in srgb,var(--gc) 75%,transparent);transition:scale .35s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
 .th-future .card .ph::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gc),transparent 28%,var(--gc) 50%,transparent 78%,var(--gc));animation:rot 7s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
 .th-future .card .ph::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--gc) 55%,transparent);animation:rot 26s linear infinite reverse}
 .th-future .card .ph img,.th-future .card .ph span{position:relative;z-index:1;border:2px solid #050a1e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gc) 45%,#0b1230),#060b20 75%);color:#fff;font:700 22px Orbitron,"Exo 2",sans-serif;text-shadow:0 0 12px var(--gc)}
 .card .gl{display:none}
 .th-future .card .gl{display:block;position:absolute;inset:5px;border-radius:50%;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--mx,32%) var(--my,26%),rgb(255 255 255/.42),transparent 42%);opacity:.55;transition:opacity .3s}
-.th-future .card .nm{margin-top:12px;font:600 14px/1.2 "Exo 2",Inter,sans-serif;letter-spacing:.03em;color:#eef6ff;text-shadow:0 0 14px color-mix(in srgb,var(--gc) 70%,transparent),0 1px 2px #000}
-.th-future .card .yr{margin-top:6px;padding:2px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gc) 40%,transparent);background:rgb(6 10 28/.7);font:11px/1.6 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.05em;color:#a9c8f0}
+.th-future .card .nm{margin-top:10px;font:600 14px/1.2 "Exo 2",Inter,sans-serif;letter-spacing:.03em;color:#eef6ff;text-shadow:0 0 14px color-mix(in srgb,var(--gc) 70%,transparent),0 1px 2px #000}
+.th-future .card .yr{margin-top:4px;padding:2px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gc) 40%,transparent);background:rgb(6 10 28/.7);font:11px/1.6 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.05em;color:#a9c8f0}
 .th-future .card .rip{z-index:3;right:0;bottom:2px;background:#cfd8ee;color:#0b1230;border-color:#050a1e;width:24px;height:24px;line-height:22px;font-size:14px}
 .th-future .card:hover{z-index:3}
 .th-future .card:hover .ph{scale:1.16;box-shadow:0 0 60px 0 color-mix(in srgb,var(--gc) 85%,transparent)}
@@ -236,14 +239,60 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 body.no-grid #stage{--dotc:transparent;--gl:transparent}
 #zGrid[aria-pressed=false]{opacity:.55}
 </style>
+<style>
+#pf{position:absolute;top:12px;right:12px;bottom:12px;width:min(410px,calc(100% - 24px));z-index:6;background:var(--paper);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:20px;box-shadow:var(--sh);overflow:auto;overscroll-behavior:contain;animation:pfin .25s ease-out;touch-action:pan-y}
+@keyframes pfin{from{opacity:0;translate:24px 0}}
+.pf-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 18px;background:var(--paper)}
+.pf-top b{font:600 15px Fraunces,Georgia,serif;color:var(--mut)}
+#pfBody{padding:2px 16px 22px;display:grid;justify-items:center}
+.lvl{width:100%;text-align:center}
+.lvl h4{margin:4px 0 8px;font-size:12px;font-weight:600;color:var(--mut)}
+.lvl .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lvl .grp{display:flex;flex-direction:column;gap:6px;align-items:center}
+.lvl .grp small{font-size:11px;color:var(--mut)}
+.vl{width:2px;height:20px;background:var(--line);margin:6px 0;border-radius:2px}
+.pc{display:flex;align-items:center;gap:9px;min-height:52px;padding:6px 12px 6px 7px;border-radius:14px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--soft);text-align:left;max-width:100%;--gc:var(--n);transition:border-color .2s,translate .2s}
+.pc.g-male{--gc:var(--m)}.pc.g-female{--gc:var(--f)}
+.pc:hover{border-color:var(--gc);translate:0 -1px}
+.pc .av{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--gc)}
+.pc.dead .av{filter:grayscale(1)}
+.pc span{display:grid;line-height:1.25;min-width:0}
+.pc b{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+.pc small{color:var(--mut);font-size:12px;white-space:nowrap}
+.me{width:100%;border-radius:20px;padding:18px 14px 14px;text-align:center;--gc:var(--n);background:color-mix(in srgb,var(--gc) 8%,var(--paper));border:2px solid var(--gc)}
+.me.g-male{--gc:var(--m)}.me.g-female{--gc:var(--f)}
+.me .big{margin:0 auto 10px;width:108px;height:108px;border-radius:50%;padding:4px;background:var(--gc)}
+.me .big .av{width:100px!important;height:100px!important;font-size:32px;border:3px solid var(--paper)}
+.me.dead .big .av{filter:grayscale(1)}
+.me h3{font:600 21px/1.2 Fraunces,Georgia,serif;margin:0;text-wrap:balance}
+.me .meta{margin:6px 0 0;color:var(--mut);font-size:14px}
+.me .meta b{color:var(--ink);font-weight:600}
+.me .notes{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;text-align:left;white-space:pre-wrap}
+.me .prt{margin-top:14px}
+.pf-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px;width:100%}
+.pf-acts .btn{justify-content:center;min-height:40px;font-size:13.5px;padding:0 6px}
+.pf-empty{font-size:13px;color:var(--mut);margin:0}
+body.pf-open #selbar{display:none!important}
+body.ro .pf-acts [data-rel],body.ro .pf-acts [data-act=edit]{display:none}
+@media(max-width:640px){#pf{position:fixed;inset:0;width:auto;border-radius:0;border:0;z-index:25}}
+.th-future #pf{background:rgb(8 12 32/.95);backdrop-filter:blur(16px);border-color:var(--line);box-shadow:0 0 60px -20px rgb(54 224 255/.5),var(--sh)}
+.th-future .pf-top{background:rgb(8 12 32/.98)}.th-future .pf-top b{font:700 13px Orbitron,sans-serif;letter-spacing:.08em}
+.th-future .me{background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--gc) 22%,transparent),rgb(255 255 255/.02) 70%);box-shadow:0 0 40px -14px var(--gc)}
+.th-future .me h3{font-family:"Exo 2",sans-serif;letter-spacing:.02em}
+.th-future .me .big{background:conic-gradient(var(--gc),transparent 30%,var(--gc) 55%,transparent 80%,var(--gc));box-shadow:0 0 34px -4px var(--gc)}
+.th-future .me .big .av{border-color:#050a1e}
+.th-future .pc{background:rgb(255 255 255/.04)}.th-future .pc:hover{box-shadow:0 0 18px -6px var(--gc)}
+.th-future .vl{background:linear-gradient(var(--leaf),transparent);box-shadow:0 0 6px var(--leaf)}
+</style>
 <main id="stage" aria-label="Family tree canvas">
   <div id="world"><svg id="links" aria-hidden="true"></svg><div id="nodes"></div></div>
   <div id="empty" hidden><div class="ui"><h2>Start your tree</h2><p>Add yourself or the oldest relative you know, then grow it from there.</p><button class="btn pri" id="bFirst">+ Add the first person</button></div></div>
   <div class="zoom ui"><button class="btn" id="zIn" aria-label="Zoom in">+</button><button class="btn" id="zFit" aria-label="Fit tree" title="Fit tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="btn" id="zOut" aria-label="Zoom out">−</button><button class="btn" id="zGrid" aria-pressed="true" aria-label="Show background grid" title="Show or hide the background grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button></div>
+  <aside id="pf" class="ui" hidden aria-label="Profile"><div class="pf-top"><b>Profile</b><button type="button" class="x" id="pfX" aria-label="Close profile">×</button></div><div id="pfBody"></div></aside>
   <div id="selbar" class="ui" hidden>
     <div id="sbWho"></div>
     <div class="sb-acts">
-      <button class="btn" data-rel="parent">+ Parent</button><button class="btn" data-rel="partner">+ Partner</button><button class="btn" data-rel="child">+ Child</button><button class="btn" data-rel="sibling">+ Sibling</button><button class="btn" data-act="edit">Edit</button><button class="btn danger" data-act="del">Delete</button>
+      <button class="btn" data-act="pf">Profile</button><button class="btn" data-rel="parent">+ Parent</button><button class="btn" data-rel="partner">+ Partner</button><button class="btn" data-rel="child">+ Child</button><button class="btn" data-rel="sibling">+ Sibling</button><button class="btn" data-act="edit">Edit</button><button class="btn danger" data-act="del">Delete</button>
     </div>
   </div>
 </main>
@@ -271,6 +320,9 @@ body.no-grid #stage{--dotc:transparent;--gl:transparent}
 .seg span{display:block;padding:11px 6px;cursor:pointer;font-weight:500}
 .seg input:checked+span{background:var(--gc);color:#fff}
 .seg input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:-3px}
+.ghint{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.seg input:disabled+span{cursor:default}
+.seg input:disabled:not(:checked)+span{opacity:.35}
 .chk{display:flex;align-items:center;gap:10px;margin:-2px 0 14px;font-weight:500;min-height:44px}
 .chk input{width:20px;height:20px;accent-color:var(--leaf)}
 .sheet footer{display:flex;gap:8px;align-items:center;margin-top:6px}.sheet footer span{flex:1}
@@ -301,14 +353,13 @@ body.no-grid #stage{--dotc:transparent;--gl:transparent}
       <div><p>Drag a photo here, or paste one with Ctrl+V / ⌘V</p>
         <div class="ph-btns"><button type="button" class="btn" id="bUp">Upload</button><button type="button" class="btn" id="bCam">Camera</button><button type="button" class="btn" id="bPaste">Paste</button><button type="button" class="btn" id="bCrop" hidden>Crop</button><button type="button" class="btn danger" id="bRm" hidden>Remove</button></div></div>
     </div>
-    <div class="seg" role="radiogroup" aria-label="Gender">
+    <p class="ghint" id="gHint" hidden></p><div class="seg" role="radiogroup" aria-label="Gender">
       <label style="--gc:var(--m)"><input type="radio" name="g" value="male"><span>Male</span></label>
       <label style="--gc:var(--f)"><input type="radio" name="g" value="female"><span>Female</span></label>
-      <label style="--gc:var(--o)"><input type="radio" name="g" value="other"><span>Other</span></label>
     </div>
     <div class="two">
-      <div class="fld"><label for="fBirth">Date of birth <small>optional</small></label><input id="fBirth" placeholder="1950 or 1950-03-12" inputmode="numeric"></div>
-      <div class="fld"><label for="fDeath">Date of death <small>optional</small></label><input id="fDeath" placeholder="leave empty if unknown" inputmode="numeric"></div>
+      <div class="fld"><label for="fBirth">Date of birth <small>optional</small></label><input id="fBirth" placeholder="DD-MM-YYYY" inputmode="numeric" maxlength="10" autocomplete="off"><small>Or just the year, e.g. 1950</small></div>
+      <div class="fld"><label for="fDeath">Date of death <small>optional</small></label><input id="fDeath" placeholder="DD-MM-YYYY" inputmode="numeric" maxlength="10" autocomplete="off"><small>Leave empty if unknown</small></div>
     </div>
     <label class="chk"><input type="checkbox" id="fDead"> Deceased <small style="color:var(--mut);font-weight:400">— no date needed</small></label>
     <div class="fld"><label for="fNotes">Notes <small>optional</small></label><textarea id="fNotes" rows="2" placeholder="Birthplace, maiden name, stories…"></textarea></div>
@@ -377,6 +428,17 @@ const isDead=p=>!!(p.dead||p.death);
 function lifespan(p){const b=yr(p.birth),d=yr(p.death);if(isDead(p)){if(!b&&!d)return'Deceased';return`${b||'?'} – ${d||'?'}`}return b?`Born ${b}`:''}
 const initials=n=>(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
 const gcol=g=>({male:'var(--m)',female:'var(--f)',other:'var(--o)'}[g]||'var(--n)');
+const parseD=s=>{s=String(s||'').trim();let m=/^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(s);if(m)return{d:+m[1],m:+m[2],y:+m[3]};m=/^(\d{4})$/.exec(s);return m?{y:+m[1]}:null};
+const dkey=s=>{const d=parseD(s);return d?d.y*1e4+(d.m||0)*100+(d.d||0):(yr(s)||9999)*1e4};
+const validD=s=>{if(!s)return true;const d=parseD(s);if(!d)return false;if(d.m==null)return d.y>999&&d.y<3001;const t=new Date(d.y,d.m-1,d.d);return d.y>999&&t.getMonth()===d.m-1&&t.getDate()===d.d};
+function age(p){const b=parseD(p.birth);if(!b)return null;let e;if(isDead(p)){e=parseD(p.death);if(!e)return null}else{const t=new Date();e={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()}}
+  let a=e.y-b.y;if(b.m&&e.m&&(e.m<b.m||(e.m===b.m&&e.d<b.d)))a--;return a>=0&&a<130?a:null}
+const parentsOf=id=>{const p=st.people[id],u=p&&p.parents&&st.unions[p.parents];return u?u.partners.map(q=>st.people[q]).filter(Boolean):[]};
+const fatherOf=id=>parentsOf(id).find(q=>q.gender==='male')||null;
+function chain(p,n){const out=[p.name||'Unnamed'],seen=new Set([p.id]);let c=p;while(out.length<n){const f=fatherOf(c.id);if(!f||seen.has(f.id))break;seen.add(f.id);out.push(f.name);c=f}return out}
+const fullName=(p,n=4)=>chain(p,n).join(' ');
+const opp=g=>g==='male'?'female':g==='female'?'male':'';
+const rel=(g,m,f,n)=>g==='male'?m:g==='female'?f:n;
 const avatar=(p,s)=>p.photo?`<img class="av" src="${esc(p.photo)}" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px">`:`<span class="av" style="width:${s}px;height:${s}px;background:${gcol(p.gender)}">${esc(initials(p.name))}</span>`;
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3400)}
 const show=s=>$(s).hidden=false,hide=s=>$(s).hidden=true;
@@ -385,7 +447,7 @@ const show=s=>$(s).hidden=false,hide=s=>$(s).hidden=true;
 function ix(){const kids={},byP={};
   for(const u of Object.values(st.unions)){kids[u.id]=[];for(const p of u.partners)(byP[p]=byP[p]||[]).push(u.id)}
   for(const p of Object.values(st.people)){if(p.parents&&kids[p.parents])kids[p.parents].push(p.id);else p.parents=null}
-  const ky=id=>yr(st.people[id].birth)||1e4;
+  const ky=id=>dkey(st.people[id].birth);
   for(const k in kids)kids[k].sort((a,b)=>ky(a)-ky(b));
   return{kids,byP}}
 function ancestors(id){const out=new Set,s=[id];while(s.length){const p=st.people[s.pop()];const u=p&&p.parents&&st.unions[p.parents];if(!u)continue;for(const q of u.partners)if(!out.has(q)){out.add(q);s.push(q)}}return out}
@@ -496,8 +558,8 @@ function renderCards(){
   for(const p of Object.values(st.people)){let e=els[p.id];
     if(!e){e=els[p.id]=document.createElement('div');e.dataset.id=p.id;const r=parseInt(hash(p.id).slice(0,4),36)%1000/1000;e.style.setProperty('--dl',(-r*7).toFixed(2)+'s');e.style.setProperty('--fd',(5.5+r*3).toFixed(2)+'s');e.tabIndex=0;e.setAttribute('role','button');nodes.append(e)}
     e.className=`card g-${p.gender||'none'}${isDead(p)?' dead':''}${sel===p.id?' sel':''}${hl&&!hl.has(p.id)?' dim':''}${hhl&&hhl.has(p.id)&&p.id!==hov?' rel':''}`;
-    e.setAttribute('aria-label',`${p.name}${lifespan(p)?', '+lifespan(p):''}`);
-    const h=`<div class="fl"><div class="ci"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false">`:`<span>${esc(initials(p.name))}</span>`}<b class="gl"></b>${isDead(p)?'<i class="rip" title="Deceased">†</i>':''}</div><div class="nm">${esc(p.name||'Unnamed')}</div><div class="yr">${esc(lifespan(p))}</div></div></div>`;
+    e.setAttribute('aria-label',`${fullName(p)}${lifespan(p)?', '+lifespan(p):''}`);
+    const h=`<div class="fl"><div class="ci"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false">`:`<span>${esc(initials(p.name))}</span>`}<b class="gl"></b>${isDead(p)?'<i class="rip" title="Deceased">†</i>':''}</div><div class="nm">${esc(p.name||'Unnamed')}</div><div class="sub">${esc(chain(p,3).slice(1).join(' '))}</div><div class="yr">${esc(lifespan(p))}</div></div></div>`;
     if(e._h!==h){e.innerHTML=h;e._h=h}}}
 let an;function animateTo(origin){
   const o=origin&&(cur[origin]||pos[origin]),from={};for(const id in pos)from[id]=cur[id]||(o?{...o}:{...pos[id]});
@@ -506,11 +568,11 @@ let an;function animateTo(origin){
   const f=t=>{const k=D?Math.min(1,(t-t0)/D):1,e=1-Math.pow(1-k,3);for(const id in pos){const a=from[id],b=pos[id];cur[id]={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e}}if(!fx.on)paint();if(k<1)an=requestAnimationFrame(f)};
   an=requestAnimationFrame(f)}
 function computeHL(){if(!sel||!st.people[sel]){sel=null;hl=null;return}hl=new Set([sel,...ancestors(sel),...descendants(sel,IX),...partnersOf(sel,IX)])}
-function relayout(origin){layout();computeHL();renderCards();animateTo(origin);updSel();
+function relayout(origin){layout();computeHL();renderCards();animateTo(origin);updSel();if(pfId)renderProfile();
   $('#empty').hidden=!!Object.keys(st.people).length;$('#banner').hidden=!st.sample;$('#ttl').textContent=st.title||'Our family'}
 function select(id){sel=id;if(id){hov=null;hhl=null}computeHL();renderCards();paint();updSel()}
-function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;document.body.classList.toggle('has-sel',!!p);if(!p)return;requestAnimationFrame(()=>{const h=$('#selbar').offsetHeight;if(h)document.body.style.setProperty('--sbh',(h+20)+'px')});
-  $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(p.name)}</b><small>${esc(lifespan(p))}</small></span>`;
+function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p||!!pfId;document.body.classList.toggle('has-sel',!!p);if(!p)return;requestAnimationFrame(()=>{const h=$('#selbar').offsetHeight;if(h)document.body.style.setProperty('--sbh',(h+20)+'px')});
+  $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(fullName(p,3))}</b><small>${esc(lifespan(p))}</small></span>`;
   const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2)}
 
 /* ---------- view ---------- */
@@ -530,8 +592,9 @@ let dbp;const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.op
 async function idbGet(){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('tree');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
 let svT;function saveLocal(){clearTimeout(svT);svT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:2,st,base:sync.base,bid:sync.bid,cursor:sync.cursor||0},'tree');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){if(!sync.be)setSync('warn','Not saving — browser storage is blocked')}},200)}
 function save(){saveLocal();schedulePush()}
+const fixD=v=>{v=String(v||'').trim().slice(0,40);const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v);return m?`${m[3].padStart(2,'0')}-${m[2].padStart(2,'0')}-${m[1]}`:v};
 function sanitize(d){if(!d||typeof d!=='object'||!d.people||typeof d.people!=='object')throw new Error('bad');const P={},U={};
-  for(const[k,v]of Object.entries(d.people)){if(!v||typeof v!=='object')continue;P[k]={id:k,name:String(v.name||'').slice(0,200),gender:['male','female','other'].includes(v.gender)?v.gender:'',birth:String(v.birth||'').slice(0,40),death:String(v.death||'').slice(0,40),dead:!!(v.dead||v.death),notes:String(v.notes||'').slice(0,4000),photo:typeof v.photo==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v.photo)?v.photo:null,parents:v.parents?String(v.parents):null}}
+  for(const[k,v]of Object.entries(d.people)){if(!v||typeof v!=='object')continue;P[k]={id:k,name:String(v.name||'').slice(0,200),gender:['male','female'].includes(v.gender)?v.gender:'',birth:fixD(v.birth),death:fixD(v.death),dead:!!(v.dead||v.death),notes:String(v.notes||'').slice(0,4000),photo:typeof v.photo==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v.photo)?v.photo:null,parents:v.parents?String(v.parents):null}}
   for(const[k,v]of Object.entries(d.unions||{})){if(!v)continue;U[k]={id:k,partners:[...new Set((Array.isArray(v.partners)?v.partners:[]).map(String))].filter(p=>P[p]).slice(0,2)}}
   for(const p of Object.values(P))if(p.parents&&!U[p.parents])p.parents=null;
   return{people:P,unions:U,sample:!!d.sample,title:String(d.title||'Our family').slice(0,80)}}
@@ -662,6 +725,7 @@ function redo(){if(!redoS.length)return;undoS.push(clone(st));st=redoS.pop();upd
 function applyRel(rel,t,x,other){const I=ix(),T=st.people[t],X=st.people[x];if(x===t)return'Pick someone other than the same person';
   const anc=ancestors(t),des=descendants(t,I);
   if(rel==='partner'){if((I.byP[t]||[]).some(u=>st.unions[u].partners.includes(x)))return`${X.name} is already a partner of ${T.name}`;
+    if(T.gender&&X.gender&&T.gender===X.gender)return'A partner must be a man and a woman';
     if(anc.has(x)||des.has(x))return'A direct ancestor or descendant can’t be added as a partner';
     const solo=(I.byP[t]||[]).map(u=>st.unions[u]).find(u=>u.partners.length===1);
     if(solo&&!(I.byP[x]||[]).length)solo.partners.push(x);else{const id=newId();st.unions[id]={id,partners:[t,x]}}}
@@ -670,7 +734,8 @@ function applyRel(rel,t,x,other){const I=ix(),T=st.people[t],X=st.people[x];if(x
   else if(rel==='parent'){if(des.has(x))return'That would make someone their own ancestor';
     const u=T.parents&&st.unions[T.parents];
     if(!u){const id=newId();st.unions[id]={id,partners:[x]};T.parents=id}
-    else{if(u.partners.includes(x))return`${X.name} is already a parent`;if(u.partners.length>=2)return`${T.name} already has two parents`;u.partners.push(x)}}
+    else{if(u.partners.includes(x))return`${X.name} is already a parent`;if(u.partners.length>=2)return`${T.name} already has two parents`;
+      const ex=u.partners.map(q=>st.people[q]).find(q=>q&&q.gender&&q.gender===X.gender);if(ex)return`${T.name} already has a ${rel(X.gender,'father','mother','parent')} (${ex.name})`;u.partners.push(x)}}
   else if(rel==='sibling'){if(X.parents)return`${X.name} already has parents in the tree`;if(anc.has(x)||des.has(x))return'A direct ancestor or descendant can’t be a sibling';
     if(!T.parents){const id=newId();st.unions[id]={id,partners:[]};T.parents=id}X.parents=T.parents}
   return null}
@@ -682,8 +747,8 @@ function deletePerson(id){for(const u of Object.values(st.unions))u.partners=u.p
 function attachSug(inp,box,cands,pick,{auto=false,head=''}={}){let items=[],a=-1;
   const mark=()=>box.querySelectorAll('button').forEach((c,i)=>c.classList.toggle('on',i===a));
   const render=()=>{const q=norm(inp.value);if(!q){box.hidden=true;items=[];return}
-    items=cands().filter(p=>norm(p.name).includes(q)).sort((x,y)=>norm(x.name).indexOf(q)-norm(y.name).indexOf(q)).slice(0,7);a=auto&&items.length?0:-1;
-    box.innerHTML=(items.length&&head?`<div class="hd">${esc(head)}</div>`:'')+items.map((p,i)=>`<button type="button" role="option" data-i="${i}" class="${i===a?'on':''}">${avatar(p,32)}<span><b>${esc(p.name)}</b><small>${esc(lifespan(p)||'No dates')}</small></span></button>`).join('');
+    const qs=q.split(/\s+/);items=cands().map(p=>({p,n:norm(fullName(p,5))})).filter(o=>qs.every(t=>o.n.includes(t))).sort((x,y)=>x.n.indexOf(qs[0])-y.n.indexOf(qs[0])||x.n.length-y.n.length).slice(0,8).map(o=>o.p);a=auto&&items.length?0:-1;
+    box.innerHTML=(items.length&&head?`<div class="hd">${esc(head)}</div>`:'')+items.map((p,i)=>`<button type="button" role="option" data-i="${i}" class="${i===a?'on':''}">${avatar(p,32)}<span><b>${esc(fullName(p,4))}</b><small>${esc([rel(p.gender,'Male','Female',''),lifespan(p)].filter(Boolean).join(' · ')||'No details')}</small></span></button>`).join('');
     box.hidden=!items.length};
   inp.addEventListener('input',render);inp.addEventListener('focus',render);
   inp.addEventListener('keydown',e=>{if(box.hidden||!items.length)return;
@@ -700,17 +765,23 @@ const relWord={parent:'parent',partner:'partner',child:'child',sibling:'sibling'
 function edCands(){if(!ed||ed.mode==='edit')return[];const all=Object.values(st.people);if(!ed.rel)return all;
   const t=ed.t,T=st.people[t],anc=ancestors(t),des=descendants(t,IX),tu=T.parents&&st.unions[T.parents];
   return all.filter(p=>{if(p.id===t)return false;
-    if(ed.rel==='partner')return!anc.has(p.id)&&!des.has(p.id)&&!(IX.byP[t]||[]).some(u=>st.unions[u].partners.includes(p.id));
+    if(ed.rel==='partner')return!(T.gender&&p.gender===T.gender)&&!anc.has(p.id)&&!des.has(p.id)&&!(IX.byP[t]||[]).some(u=>st.unions[u].partners.includes(p.id));
     if(ed.rel==='child')return!p.parents&&!anc.has(p.id);
     if(ed.rel==='sibling')return!p.parents&&!anc.has(p.id)&&!des.has(p.id);
-    if(ed.rel==='parent')return!des.has(p.id)&&!(tu&&tu.partners.includes(p.id))})}
-attachSug(fName,$('#sug'),edCands,p=>{if(!ed.rel){hide('#ed');select(p.id);centerOn(p.id);toast(`${p.name} is already in your tree`);return}setLink(p.id)},{head:'Already in your tree — pick to link instead of adding a duplicate'});
+    if(ed.rel==='parent'){const ex=parentsOf(t);return!des.has(p.id)&&!(tu&&tu.partners.includes(p.id))&&!(ex.length===1&&ex[0].gender&&p.gender===ex[0].gender)}})}
+attachSug(fName,$('#sug'),edCands,p=>{if(!ed.rel){hide('#ed');select(p.id);centerOn(p.id);toast(`${fullName(p,3)} is already in your tree`);return}setLink(p.id)},{head:'Already in your tree — pick to link instead of adding a duplicate'});
 function setLink(id){ed.link=id;const box=$('#edLink');
-  if(id){const p=st.people[id],T=st.people[ed.t];box.innerHTML=`${avatar(p,48)}<div><b>${esc(p.name)}</b><p>Will be linked as ${esc(relWord[ed.rel])} of ${esc(T.name)} — no duplicate is created.</p></div><button type="button" class="btn" id="unlink">Add new instead</button>`;
+  if(id){const p=st.people[id],T=st.people[ed.t];box.innerHTML=`${avatar(p,48)}<div><b>${esc(fullName(p,4))}</b><p>Will be linked as ${esc(relWord[ed.rel])} of ${esc(T.name)} — no duplicate is created.</p></div><button type="button" class="btn" id="unlink">Add new instead</button>`;
     box.hidden=false;hide('#edFields');fName.closest('.fld').hidden=true;$('#bSave').textContent='Link'}
   else{box.hidden=true;show('#edFields');fName.closest('.fld').hidden=false;$('#bSave').textContent='Save'}}
 $('#edLink').addEventListener('click',e=>{if(e.target.id==='unlink'){setLink(null);fName.focus()}});
 function setGender(v){document.querySelectorAll('input[name=g]').forEach(r=>r.checked=r.value===v)}
+function maskDate(inp){
+  inp.addEventListener('input',e=>{const ins=(e.inputType||'insertText').startsWith('insert'),dg=inp.value.replace(/\D/g,'').slice(0,8);
+    let v=dg.slice(0,2);if(dg.length>2)v+='-'+dg.slice(2,4);if(dg.length>4)v+='-'+dg.slice(4);if(ins&&(dg.length===2||dg.length===4))v+='-';
+    inp.value=v;inp.setCustomValidity('')});
+  inp.addEventListener('blur',()=>{const m=/^(\d{2})-(\d{2})-?$/.exec(inp.value);inp.value=m?m[1]+m[2]:inp.value.replace(/-$/,'')})}
+maskDate(fBirth);maskDate(fDeath);
 const syncDead=()=>{const has=!!fDeath.value.trim();if(has)fDead.checked=true;fDead.disabled=has};
 fDeath.addEventListener('input',syncDead);
 function renderPhoto(){$('#phPrev').innerHTML=draft?`<img src="${esc(draft)}" alt="Selected photo">`:'No photo';$('#bCrop').hidden=$('#bRm').hidden=!draft}
@@ -722,17 +793,24 @@ function openEditor(o){if(sync.ro)return toast('You can view this tree but not c
     const opts=us.map(u=>{const ot=u.partners.filter(q=>q!==o.t).map(q=>st.people[q].name);return`<option value="${esc(u.id)}">${esc(ot.length?ot.join(' & '):'Not in the tree / unknown')}</option>`});
     if(us.length&&!us.some(u=>u.partners.length===1))opts.push('<option value="">Not in the tree / unknown</option>');
     if(us.length){$('#fOther').innerHTML=opts.join('');ow.hidden=false}}
+  // partners are always a man and a woman; a second parent is the opposite of the first
+  let lock='';if(o.rel==='partner')lock=opp(st.people[o.t].gender);
+  if(o.rel==='parent'){const ex=parentsOf(o.t);if(ex.length===1)lock=opp(ex[0].gender)}
+  document.querySelectorAll('input[name=g]').forEach(r=>r.disabled=!!lock);if(lock)setGender(lock);
+  $('#gHint').hidden=!lock;if(lock)$('#gHint').textContent=o.rel==='partner'?`${st.people[o.t].name}’s partner — set to ${lock}`:`Second parent — set to ${lock}`;
   $('#bDel').hidden=!p;setLink(null);renderPhoto();show('#ed');setTimeout(()=>fName.focus(),60)}
 function readForm(){const death=fDeath.value.trim();return{name:fName.value.trim(),gender:document.querySelector('input[name=g]:checked')?.value||'',birth:fBirth.value.trim(),death,dead:fDead.checked||!!death,notes:fNotes.value.trim(),photo:draft}}
 $('#edForm').addEventListener('submit',e=>{e.preventDefault();const snap=clone(st);
+  const bad=[fBirth,fDeath].find(i=>i.value&&!validD(i.value));if(bad&&!ed.link){bad.focus();return toast('Dates must be DD-MM-YYYY (e.g. 07-03-1950) or just a year')}
+  if(!ed.link&&!readForm().gender)return toast('Choose male or female');
   if(ed.mode==='edit'){const f=readForm();if(!f.name)return toast('Please enter a name');Object.assign(st.people[ed.id],f);hide('#ed');commit(snap);return}
   let x=ed.link;if(!x){const f=readForm();if(!f.name){fName.focus();return toast('Please enter a name')}x=newId();st.people[x]={id:x,...f,parents:null}}
   if(ed.rel){const err=applyRel(ed.rel,ed.t,x,$('#fOther').value);if(err){st=snap;return toast(err)}}
   hide('#ed');sel=x;commit(snap,ed.rel?ed.t:null);ensureVisible(x)});
 $('#ed').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='ed')hide('#ed')});
 $('#bDel').onclick=async()=>{const id=ed.id;hide('#ed');delAsk(id)};
-async function delAsk(id){const p=st.people[id];if(!p)return;if(!await ask(`Delete ${p.name}? Their links to parents, partners and children are removed too. You can undo this.`))return;
-  const snap=clone(st);deletePerson(id);sel=null;commit(snap)}
+async function delAsk(id){const p=st.people[id];if(!p)return;if(!await ask(`Delete ${fullName(p,3)}? Their links to parents, partners and children are removed too. You can undo this.`))return;
+  const snap=clone(st);deletePerson(id);sel=null;if(pfId===id)closeProfile();commit(snap)}
 function ask(msg,ok='Delete'){return new Promise(res=>{$('#cfMsg').textContent=msg;$('#cfOk').textContent=ok;show('#cf');$('#cfOk').focus();
   const done=v=>{hide('#cf');$('#cfOk').onclick=$('#cfNo').onclick=null;res(v)};$('#cfOk').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false)})}
 
@@ -785,6 +863,39 @@ $('#crNo').onclick=$('#crX').onclick=()=>hide('#cr');
 $('#crOk').onclick=()=>{const s=sc(),o=document.createElement('canvas');o.width=o.height=360;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,360,360);
   g.drawImage(cr.img,-cr.ox/s,-cr.oy/s,cr.C/s,cr.C/s,0,0,360,360);draft=o.toDataURL('image/jpeg',.86);hide('#cr');renderPhoto()};
 
+/* ---------- profile (organisation-chart view of one person) ---------- */
+let pfId=null;
+const pchip=(p,role)=>`<button type="button" class="pc g-${p.gender||'none'}${isDead(p)?' dead':''}" data-go="${esc(p.id)}">${avatar(p,40)}<span><b>${esc(fullName(p,2))}</b><small>${esc([role,lifespan(p)].filter(Boolean).join(' · '))}</small></span></button>`;
+const lvl=(title,html)=>html?`<section class="lvl"><h4>${esc(title)}</h4><div class="row">${html}</div></section>`:'';
+function datesLine(p){const a=age(p),b=p.birth,d=p.death;
+  if(isDead(p))return(b||d?`<b>${esc(b||'?')}</b> – <b>${esc(d||'?')}</b>`:'Deceased')+(a!=null?` · aged ${a}`:'')+(b||d?' · Deceased':'');
+  return b?`Born <b>${esc(b)}</b>`+(a!=null?` · ${a} years old`:''):'No date of birth'}
+function openProfile(id){if(!st.people[id])return;pfId=id;document.body.classList.add('pf-open');show('#pf');renderProfile();$('#pf').scrollTop=0;if(sel!==id)select(id);updSel()}
+function closeProfile(){pfId=null;document.body.classList.remove('pf-open');hide('#pf');updSel()}
+function renderProfile(){const p=pfId&&st.people[pfId];if(!p)return closeProfile();
+  const byG=(a,b)=>(a.gender==='male'?0:1)-(b.gender==='male'?0:1);
+  const par=parentsOf(p.id).sort(byG);
+  const gp=par.map(q=>{const g=parentsOf(q.id).sort(byG);return g.length?`<div class="grp">${g.map(x=>pchip(x,rel(q.gender,"Father’s ","Mother’s ","")+rel(x.gender,'father','mother','parent'))).join('')}</div>`:''}).join('');
+  const prt=partnersOf(p.id,IX).map(q=>st.people[q]).filter(Boolean);
+  const kids=[...new Set((IX.byP[p.id]||[]).flatMap(u=>IX.kids[u]||[]))].map(k=>st.people[k]).filter(Boolean).sort((a,b)=>dkey(a.birth)-dkey(b.birth));
+  const u=p.parents&&st.unions[p.parents],sib=u?(IX.kids[u.id]||[]).filter(k=>k!==p.id).map(k=>st.people[k]).filter(Boolean):[];
+  const top=[lvl('Grandparents',gp),lvl('Parents',par.map(q=>pchip(q,rel(q.gender,'Father','Mother','Parent'))).join(''))].filter(Boolean);
+  $('#pfBody').innerHTML=top.map(h=>h+'<div class="vl"></div>').join('')+
+    `<section class="me g-${p.gender||'none'}${isDead(p)?' dead':''}"><div class="big">${avatar(p,100)}</div><h3>${esc(fullName(p,4))}</h3>
+      <p class="meta">${esc(rel(p.gender,'Male','Female','Gender not set'))}</p><p class="meta">${datesLine(p)}</p>
+      ${p.notes?`<p class="notes">${esc(p.notes)}</p>`:''}
+      ${prt.length?`<div class="lvl prt"><h4>${prt.length>1?'Partners':rel(p.gender,'Wife','Husband','Partner')}</h4><div class="row">${prt.map(q=>pchip(q,rel(q.gender,'Husband','Wife','Partner'))).join('')}</div></div>`:''}
+      <div class="pf-acts"><button class="btn" data-act="edit">Edit</button><button class="btn" data-act="tree">Show in tree</button><button class="btn" data-rel="partner">+ ${rel(p.gender,'Wife','Husband','Partner')}</button><button class="btn" data-rel="child">+ Child</button><button class="btn" data-rel="parent"${par.length>=2?' disabled':''}>+ Parent</button><button class="btn" data-rel="sibling">+ Sibling</button></div></section>`+
+    (kids.length?'<div class="vl"></div>'+lvl(`Children (${kids.length})`,kids.map(k=>pchip(k,rel(k.gender,'Son','Daughter','Child'))).join('')):'')+
+    (sib.length?'<div class="vl" style="opacity:0"></div>'+lvl(`Siblings (${sib.length})`,sib.map(k=>pchip(k,rel(k.gender,'Brother','Sister','Sibling'))).join('')):'')+
+    (!top.length&&!kids.length&&!sib.length&&!prt.length?'<p class="pf-empty" style="margin-top:14px">No relatives added yet — use the buttons above.</p>':'')}
+$('#pfX').onclick=closeProfile;
+$('#pf').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){openProfile(g.dataset.go);if(innerWidth>640)centerOn(g.dataset.go);return}
+  const b=e.target.closest('button');if(!b||!pfId)return;
+  if(b.dataset.rel)openEditor({mode:'add',rel:b.dataset.rel,t:pfId});
+  else if(b.dataset.act==='edit')openEditor({mode:'edit',id:pfId});
+  else if(b.dataset.act==='tree'){const id=pfId;if(innerWidth<=640)closeProfile();centerOn(id)}});
+
 /* ---------- themes & hover ---------- */
 const isFuture=()=>document.body.classList.contains('th-future');
 function setTheme(t){t=t==='future'?'future':'classic';document.body.classList.toggle('th-future',t==='future');
@@ -819,20 +930,21 @@ const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(pt
   if(drag&&!drag.moved&&e.type==='pointerup')tap(drag.target);if(!ptrs.size)drag=null};
 stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
 function tap(t){const c=t.closest&&t.closest('.card');if(!c){if(sel)select(null);return}const id=c.dataset.id,now=Date.now();
-  if(lastTap.id===id&&now-lastTap.t<380&&sel===id){openEditor({mode:'edit',id});lastTap={id:null,t:0};return}lastTap={id,t:now};if(sel!==id)select(id)}
-nodes.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=c.dataset.id;sel===id?openEditor({mode:'edit',id}):select(id)});
+  if(sel===id){openProfile(id);lastTap={id:null,t:0};return}lastTap={id,t:now};select(id);if(pfId)openProfile(id)}
+nodes.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=c.dataset.id;sel===id?openProfile(id):select(id)});
 stage.addEventListener('wheel',e=>{if(e.target.closest('.ui'))return;e.preventDefault();const R=stage.getBoundingClientRect();zoomAt(e.clientX-R.left,e.clientY-R.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
 const zc=f=>{const R=stage.getBoundingClientRect();zoomAt(R.width/2,R.height/2,f)};
 $('#zIn').onclick=()=>zc(1.25);$('#zOut').onclick=()=>zc(.8);$('#zFit').onclick=()=>fitView();
 $('#selbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;
-  if(b.dataset.rel)openEditor({mode:'add',rel:b.dataset.rel,t:sel});else if(b.dataset.act==='edit')openEditor({mode:'edit',id:sel});else if(b.dataset.act==='del')delAsk(sel)});
+  if(b.dataset.rel)openEditor({mode:'add',rel:b.dataset.rel,t:sel});else if(b.dataset.act==='edit')openEditor({mode:'edit',id:sel});else if(b.dataset.act==='pf')openProfile(sel);else if(b.dataset.act==='del')delAsk(sel)});
 $('#bAdd').onclick=$('#bFirst').onclick=()=>openEditor({mode:'add'});
 $('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
 $('#bClear').onclick=()=>{const snap=clone(st);st={people:{},unions:{},sample:false,title:'Our family'};sel=null;commit(snap);toast('Sample cleared — Undo brings it back');openEditor({mode:'add'})};
 const ttl=$('#ttl');ttl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ttl.blur()}});
 ttl.addEventListener('blur',()=>{st.title=ttl.textContent.trim().slice(0,80)||'Our family';ttl.textContent=st.title;save()});
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){for(const s of['#cf','#cam','#cr','#ed','#gh'])if(!$(s).hidden){s==='#cam'?stopCam():s==='#cf'?$('#cfNo').click():hide(s);return}if(sel)select(null);return}
+  if(e.key==='Escape'){if($('#ed').hidden&&$('#cf').hidden&&$('#cr').hidden&&$('#cam').hidden&&pfId){closeProfile();return}
+  for(const s of['#cf','#cam','#cr','#ed','#gh'])if(!$(s).hidden){s==='#cam'?stopCam():s==='#cf'?$('#cfNo').click():hide(s);return}if(sel)select(null);return}
   if(e.target.closest('input,textarea,select,[contenteditable]'))return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
@@ -850,10 +962,10 @@ $('#mReset').onclick=async()=>{$('.menu').open=false;if(!await ask('Remove every
 
 /* ---------- start ---------- */
 function sample(){const P={},U={};const add=(k,name,gender,birth,death,dead)=>P[k]={id:k,name,gender,birth:birth||'',death:death||'',dead:!!(dead||death),notes:'',photo:null,parents:null};
-  add('a','Walter Hale','male','1891','1962');add('b','Ada Hale','female','1895','1970');add('c','Arthur Hale','male','1920','1990');add('d','Margaret Hale','female','1924','2001');
-  add('e','Lucy Brennan','female','1923','',true);add('f','Peter Brennan','male','1919','1980');add('g','Thomas Hale','male','1948');add('h','Eleanor Hale','female','1950','',false);
-  add('i','Paula Hale','female','1952');add('j','Sophie Ward','female','1975');add('k','Luke Hale','male','1978');add('l','James Ward','male','1974');add('m','Mia Ward','female','2005');
-  P.h.notes='Born Eleanor Brennan — Thomas’s first cousin.';
+  add('a','Walter','male','12-04-1891','03-11-1962');add('b','Ada','female','1895','1970');add('c','Arthur','male','05-06-1920','1990');add('d','Margaret','female','1924','2001');
+  add('e','Lucy','female','1923','',true);add('f','Peter','male','1919','1980');add('g','Thomas','male','17-02-1948');add('h','Eleanor','female','09-09-1950');
+  add('i','Paula','female','1952');add('j','Sophie','female','22-07-1975');add('k','Luke','male','1978');add('l','James','male','1974');add('m','Mia','female','03-01-2005');
+  P.h.notes='Thomas’s first cousin — her mother Lucy is his father Arthur’s sister.';
   const un=(k,ps,kids)=>{U[k]={id:k,partners:ps};kids.forEach(c=>P[c].parents=k)};
   un('u1',['a','b'],['c','e']);un('u2',['c','d'],['g','i']);un('u3',['e','f'],['h']);un('u4',['g','h'],['j','k']);un('u5',['j','l'],['m']);
   return{people:P,unions:U,sample:true,title:'The Hale family'}}
