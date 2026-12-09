@@ -63,7 +63,24 @@ button{cursor:pointer}
 @keyframes pulse{50%{opacity:.3}}
 body:not(.cf) #mShare,body.cf #mReset{display:none!important}
 body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{display:none!important}
-@media(max-width:640px){#sync{order:4;max-width:none}.find{order:3;width:100%;flex:1 1 100%}.brand h1{font-size:19px}}
+#bAdd .lg{display:inline}.mtheme{display:none}
+@media(max-width:640px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand brand sync more" "find undo redo add";gap:8px;padding:10px 12px}
+  .th-future .top{margin:8px 8px 0;padding:10px}
+  .tools{display:contents}
+  .brand{grid-area:brand;margin:0;min-width:0}.brand>div{min-width:0}
+  .brand h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.th-future .brand h1{font-size:15px;letter-spacing:.04em}
+  .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tools>.theme{display:none}
+  #sync{grid-area:sync;width:42px;min-height:42px;padding:0;justify-content:center;max-width:none}#sync span{display:none}#sync i{width:11px;height:11px}
+  .menu{grid-area:more}.menu summary{padding:0 12px}
+  .find{grid-area:find;width:auto}
+  #bUndo{grid-area:undo}#bRedo{grid-area:redo}
+  #bAdd{grid-area:add;padding:0 14px}#bAdd .lg{display:none}
+  .menu>div{width:min(270px,calc(100vw - 24px))}
+  .mtheme{display:flex;margin:4px 6px 8px;justify-content:stretch}.mtheme button{flex:1;justify-content:center}.mtheme span{display:inline!important}
+  .banner{font-size:13px;padding:8px 12px;gap:8px}.th-future .banner{margin:8px 8px 0}
+}
 </style>
 <header class="top ui">
   <div class="brand">
@@ -74,10 +91,11 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
   <div class="tools">
     <div class="theme" role="group" aria-label="Theme"><button type="button" data-th="classic" title="Classic theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Zm0 0 7-7"/></svg><span>Classic</span></button><button type="button" data-th="future" title="Future theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><span>Future</span></button></div>
     <button class="btn" id="sync" data-s="off" type="button"><i></i><span id="syncT">Saved on this device</span></button>
-    <button class="btn pri" id="bAdd">+ Add person</button>
+    <button class="btn pri" id="bAdd" aria-label="Add person">+ Add<span class="lg">&nbsp;person</span></button>
     <button class="btn ic" id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="btn ic" id="bRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <details class="menu"><summary class="btn">More</summary><div>
+      <div class="theme mtheme" role="group" aria-label="Theme"><button type="button" data-th="classic"><span>Classic</span></button><button type="button" data-th="future"><span>Future</span></button></div>
       <button id="mShare">Copy family link</button>
       <button id="mExp">Download a copy (.json)</button>
       <button id="mCopy">Copy data to clipboard</button>
@@ -121,7 +139,8 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 #empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #empty>div{pointer-events:auto;background:var(--paper);border-radius:20px;box-shadow:var(--sh);padding:28px;text-align:center;max-width:340px}
 #empty h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 6px}#empty p{color:var(--mut);margin:0 0 16px}
-.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:3}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:3;transition:bottom .25s}
+@media(max-width:640px){.zoom{right:10px;bottom:12px;gap:8px}.zoom .btn{width:42px;min-height:42px}#zIn,#zOut{display:none}body.has-sel .zoom{bottom:var(--sbh,190px)}}
 .zoom .btn{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:var(--sh)}
 #selbar{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:16px;box-shadow:var(--sh);padding:8px;max-width:calc(100% - 84px);z-index:3;animation:rise .25s ease-out}
 @keyframes rise{from{opacity:0;translate:-50% 12px}}
@@ -129,7 +148,7 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 #sbWho span{display:grid;line-height:1.2;overflow:hidden}#sbWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbWho small{color:var(--mut)}
 .sb-acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .sb-acts .btn{min-height:40px;padding:0 12px;font-size:14px}
-@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}.zoom{bottom:150px;right:8px}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
+@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:600 12px Fraunces,Georgia,serif;color:#fff}
 @media print{.ui,.zoom,#selbar{display:none!important}body{height:auto;overflow:visible}#stage{background:none}}
 </style>
@@ -155,6 +174,7 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 .th-future .menu>div,.th-future .sug,.th-future #selbar,.th-future .zoom .btn{background:rgb(10 15 38/.82);backdrop-filter:blur(16px);border:1px solid var(--line)}
 .th-future #selbar{border-radius:20px;box-shadow:0 0 40px -10px rgb(54 224 255/.45),var(--sh)}
 .th-future .zoom .btn{border-radius:50%}
+.th-future .menu>div,.th-future .sug{background:rgb(9 13 34/.98)}
 .th-future .ov{background:rgb(2 4 14/.62);backdrop-filter:blur(3px)}
 .th-future .sheet{position:relative;background:rgb(9 14 36/.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 60px -20px rgb(54 224 255/.5),var(--sh)}
 .th-future .sheet::before,.th-future .sheet::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--leaf);pointer-events:none}
@@ -192,6 +212,7 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 .th-future .card.rel .ph{box-shadow:0 0 52px -2px color-mix(in srgb,var(--gc) 90%,transparent)}
 .th-future .card.rel .nm{color:#fff}
 .th-future .card.sel{z-index:2}
+.th-future .card.sel .ci,.th-future .card.rel .ci,.th-future .card:hover .ci{box-shadow:none;border:0;background:none}
 .th-future .card.sel .ph{box-shadow:0 0 0 2px rgb(255 255 255/.5),0 0 70px 4px rgb(54 224 255/.7)}
 .th-future .card.sel .ph::after{inset:-4px;border:2px solid var(--leaf);animation:ripple 1.8s ease-out infinite}
 .th-future .card.dim{opacity:.22}
@@ -488,7 +509,7 @@ function computeHL(){if(!sel||!st.people[sel]){sel=null;hl=null;return}hl=new Se
 function relayout(origin){layout();computeHL();renderCards();animateTo(origin);updSel();
   $('#empty').hidden=!!Object.keys(st.people).length;$('#banner').hidden=!st.sample;$('#ttl').textContent=st.title||'Our family'}
 function select(id){sel=id;if(id){hov=null;hhl=null}computeHL();renderCards();paint();updSel()}
-function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;if(!p)return;
+function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;document.body.classList.toggle('has-sel',!!p);if(!p)return;requestAnimationFrame(()=>{const h=$('#selbar').offsetHeight;if(h)document.body.style.setProperty('--sbh',(h+20)+'px')});
   $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(p.name)}</b><small>${esc(lifespan(p))}</small></span>`;
   const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2)}
 
@@ -497,7 +518,7 @@ const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) s
 let vt;function tween(to){cancelAnimationFrame(vt);const fr={...view},t0=performance.now(),D=RM?1:420;
   const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);view={x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e,k:fr.k+(to.k-fr.k)*e};applyView();if(k<1)vt=requestAnimationFrame(f)};vt=requestAnimationFrame(f)}
 function fitView(anim=true){const v=Object.values(pos);if(!v.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of v){a=Math.min(a,p.x-W/2);b=Math.min(b,p.y);c=Math.max(c,p.x+W/2);d=Math.max(d,p.y+H)}
-  const R=stage.getBoundingClientRect(),pb=innerWidth<640?150:80,k=Math.max(.15,Math.min(1.1,(R.width-48)/(c-a),(R.height-40-pb)/(d-b)));
+  const R=stage.getBoundingClientRect(),pb=innerWidth<640?20:80,k=Math.max(innerWidth<640?.5:.15,Math.min(1.1,(R.width-48)/(c-a),(R.height-40-pb)/(d-b)));
   const to={k,x:(R.width-(c-a)*k)/2-a*k,y:Math.max(20,(R.height-pb-(d-b)*k)/2)-b*k};anim?tween(to):(view=to,applyView())}
 function centerOn(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),k=Math.max(view.k,.75);tween({k,x:R.width/2-p.x*k,y:R.height/2-60-(p.y+H/2)*k})}
 function ensureVisible(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),sx=view.x+p.x*view.k,sy=view.y+p.y*view.k;
