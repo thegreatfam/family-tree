@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Tree</title>
+<meta name="claude:search" content="An interactive family tree builder. Add people with photos, gender and optional birth and death dates, then connect parents, partners, children and siblings; existing people can be linked again, so cousin marriages show both family lines. Two themes: a calm classic look and a futuristic one with floating, hover-reactive glass cards. The tree re-arranges itself with smooth animation, supports pan, zoom and search, and saves automatically to the cloud so the same tree appears on every device.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&family=Orbitron:wght@600;700&family=Exo+2:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, calm, personal — an heirloom, not a dashboard.
+   IDEA: a living tree on a sage drawing board; every person is a portrait card.
+   PICTURE: the tree itself fills the screen; cards grow out of the person you add from.
+   COLOUR and TYPE: sage ground, white cards, leaf-green links; Fraunces names, Inter UI.
+   LAYOUT: slim header, full-bleed canvas, a bottom action bar for the selected person. */
+:root{color-scheme:light dark;--bg:light-dark(#e9efe8,#0e1411);--paper:light-dark(#fff,#18201b);--ink:light-dark(#16201a,#e6eee8);--mut:light-dark(#5b6a61,#9aa99f);--line:light-dark(#9fb0a4,#435349);--soft:light-dark(#eef3ee,#222c26);--leaf:light-dark(#2b7a4b,#62c28c);--m:light-dark(#2f6bd3,#7aa8ff);--f:light-dark(#cc3a74,#ff8ab6);--o:light-dark(#7d55cf,#b99bff);--n:light-dark(#98a39c,#66746b);--red:light-dark(#b3261e,#ff8a80);--sh:0 1px 2px rgb(0 0 0/.08),0 10px 28px -10px rgb(20 50 30/.35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--paper);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--leaf)}.btn:disabled{opacity:.4;cursor:default}
+.pri{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#0b1510)}
+.danger{color:var(--red)}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem("ft-theme")==="future")document.body.classList.add("th-future");if(localStorage.getItem("ft-grid")==="off")document.body.classList.add("no-grid")}catch(e){}</script>
+
+<style>
+.top{display:flex;align-items:center;gap:12px;padding:10px max(2vw,12px);background:var(--paper);border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent);flex-wrap:wrap;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{flex:none}
+.brand h1{font:600 22px/1.1 Fraunces,Georgia,serif;margin:0;outline:none;border-radius:6px;padding:1px 4px;margin-left:-4px}
+.brand h1:hover{background:var(--soft)}
+.brand p{margin:0;color:var(--mut);font-size:13px}
+.find{position:relative;width:min(260px,100%)}
+.find input{width:100%;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.tools{display:flex;gap:6px;align-items:center}
+.ic{width:42px;padding:0;justify-content:center}
+.menu{position:relative}
+.menu summary{list-style:none}.menu summary::-webkit-details-marker{display:none}
+.menu>div{position:absolute;right:0;top:48px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);padding:6px;width:240px;display:grid;z-index:20}
+.menu>div button{text-align:left;background:none;border:0;padding:11px 12px;border-radius:9px}
+.menu>div button:hover{background:var(--soft)}
+.menu p{margin:6px 12px 6px;color:var(--mut);font-size:13px}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px max(2vw,12px);background:color-mix(in srgb,var(--leaf) 14%,var(--paper));font-size:14px;z-index:4}
+.banner b{font-weight:600}
+.banner .btn{min-height:34px;font-size:14px}
+.theme{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--soft)}
+.theme button{border:0;background:none;border-radius:99px;min-height:34px;padding:0 11px;display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:500;color:var(--mut)}
+.theme button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.15)}
+@media(max-width:820px){.theme span{display:none}}
+#sync{min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;border:1px solid var(--line);background:var(--soft);display:inline-flex;gap:7px;align-items:center;white-space:nowrap;max-width:260px}
+#sync span{overflow:hidden;text-overflow:ellipsis}
+#sync i{width:8px;height:8px;border-radius:50%;background:var(--n);flex:none}
+#sync[data-s=ok] i{background:var(--leaf)}#sync[data-s=busy] i{background:#d69e2e;animation:pulse 1s infinite}#sync[data-s=warn] i{background:#e0662f}
+@keyframes pulse{50%{opacity:.3}}
+body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{display:none!important}
+@media(max-width:640px){#sync{order:4;max-width:none}.find{order:3;width:100%;flex:1 1 100%}.brand h1{font-size:19px}}
+</style>
+<header class="top ui">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 8v8M9 24v-4h16v4M17 16v4" fill="none" stroke="var(--leaf)" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="6" r="4.5" fill="var(--leaf)"/><circle cx="9" cy="27" r="4" fill="var(--m)"/><circle cx="25" cy="27" r="4" fill="var(--f)"/></svg>
+    <div><h1 id="ttl" contenteditable="true" spellcheck="false" title="Click to rename">Our family</h1><p id="stats"></p></div>
+  </div>
+  <div class="find"><input id="q" type="search" placeholder="Find a person…" autocomplete="off" aria-label="Find a person"><div class="sug" id="qs" role="listbox" hidden></div></div>
+  <div class="tools">
+    <div class="theme" role="group" aria-label="Theme"><button type="button" data-th="classic" title="Classic theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Zm0 0 7-7"/></svg><span>Classic</span></button><button type="button" data-th="future" title="Future theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><span>Future</span></button></div>
+    <button class="btn" id="sync" data-s="off" type="button"><i></i><span id="syncT">Saved on this device</span></button>
+    <button class="btn pri" id="bAdd">+ Add person</button>
+    <button class="btn ic" id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="btn ic" id="bRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <details class="menu"><summary class="btn">More</summary><div>
+      <button id="mExp">Download a copy (.json)</button>
+      <button id="mCopy">Copy data to clipboard</button>
+      <button id="mImp">Import a copy…</button>
+      <button id="mPrint">Print tree</button>
+      <button id="mReset" class="danger">Start over</button>
+      
+    </div></details>
+  </div>
+</header>
+<div class="banner ui" id="banner" hidden><span><b>Sample family.</b> Thomas and Eleanor are first cousins who married — both family lines connect to them.</span><button class="btn" id="bClear">Clear sample &amp; start mine</button></div>
+
+<style>
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--bg);--dotc:color-mix(in srgb,var(--line) 45%,transparent);background-image:radial-gradient(var(--dotc) 1px,transparent 1.4px);background-size:max(11px,calc(22px*var(--gk,1))) max(11px,calc(22px*var(--gk,1)));background-position:var(--gx,0) var(--gy,0)}
+#stage:active{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.ln path{fill:none;stroke:var(--line);stroke-width:2.2;stroke-linejoin:round}
+.ln.hi path{stroke:var(--leaf);stroke-width:3.2}
+.ln.cz path{stroke-dasharray:6 6}
+.rg circle{fill:none;stroke:var(--leaf);stroke-width:2}
+.card{position:absolute;left:0;top:0;width:150px;height:176px;perspective:800px;user-select:none;-webkit-user-select:none;cursor:pointer;--gc:var(--n);transition:opacity .25s;outline:none}
+.card.g-male{--gc:var(--m)}.card.g-female{--gc:var(--f)}.card.g-other{--gc:var(--o)}
+.fl{width:100%;height:100%;animation:pop .45s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes pop{from{opacity:0;scale:.6}}
+.ci{position:relative;width:100%;height:100%;border-radius:18px;background:var(--paper);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;padding:14px 10px 10px;text-align:center;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--sc,1));transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
+.card:hover{--sc:1.03}
+.card:focus-visible .ci{outline:3px solid var(--leaf);outline-offset:3px}
+.card .ph{position:relative;width:86px;height:86px;border-radius:50%;padding:3px;background:var(--gc);flex:none}
+.card .ph img,.card .ph span{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;object-fit:cover;background:color-mix(in srgb,var(--gc) 16%,var(--paper));border:3px solid var(--paper);font:600 26px Fraunces,Georgia,serif;color:var(--gc)}
+.card .rip{position:absolute;right:-2px;bottom:0;width:26px;height:26px;border-radius:50%;background:light-dark(#1d1d1d,#e8e8e8);color:var(--paper);font:700 15px/26px Georgia,serif;font-style:normal;border:2px solid var(--paper)}
+.card .nm{margin-top:10px;font:600 15px/1.2 Fraunces,Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .yr{margin-top:auto;font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.card.dead .ci{background:color-mix(in srgb,var(--paper) 86%,var(--n))}
+.card.dead .ph img{filter:grayscale(1) contrast(.95)}
+.card.dead .ph{background:color-mix(in srgb,var(--gc) 45%,var(--n))}
+.card.sel .ci{box-shadow:0 0 0 3px var(--leaf),var(--sh)}
+.card.dim{opacity:.42}
+.card.drop .ci{box-shadow:0 0 0 3px var(--leaf),0 0 0 9px color-mix(in srgb,var(--leaf) 25%,transparent)}
+.card.out{opacity:0;transition:opacity .25s}
+#empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+#empty>div{pointer-events:auto;background:var(--paper);border-radius:20px;box-shadow:var(--sh);padding:28px;text-align:center;max-width:340px}
+#empty h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 6px}#empty p{color:var(--mut);margin:0 0 16px}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:3}
+.zoom .btn{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:var(--sh)}
+#selbar{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:16px;box-shadow:var(--sh);padding:8px;max-width:calc(100% - 84px);z-index:3;animation:rise .25s ease-out}
+@keyframes rise{from{opacity:0;translate:-50% 12px}}
+#sbWho{display:flex;gap:8px;align-items:center;padding-left:4px;flex:none;max-width:180px}
+#sbWho span{display:grid;line-height:1.2;overflow:hidden}#sbWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbWho small{color:var(--mut)}
+.sb-acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sb-acts .btn{min-height:40px;padding:0 12px;font-size:14px}
+@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}.zoom{bottom:150px;right:8px}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
+.av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:600 12px Fraunces,Georgia,serif;color:#fff}
+@media print{.ui,.zoom,#selbar{display:none!important}body{height:auto;overflow:visible}#stage{background:none}}
+</style>
+<style>
+/* FUTURE theme — a different object entirely: people are glowing orbs drifting in deep space,
+   joined by curved light beams that carry particles; orbs part around the cursor and the hovered one follows it. */
+@keyframes rot{to{rotate:360deg}}
+@keyframes ripple{from{scale:1;opacity:.9}to{scale:1.6;opacity:0}}
+@keyframes neb{50%{translate:-4% 3%;scale:1.08}}
+@keyframes twinkle{to{opacity:.2}}
+body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e8f1ff;--mut:#8fa3c8;--line:rgb(120 170 255/.24);--soft:rgb(255 255 255/.05);--leaf:#36e0ff;--m:#3fb4ff;--f:#ff4fd8;--o:#b583ff;--n:#7b8bb0;--red:#ff6b8a;--sh:0 14px 40px -14px rgb(0 0 0/.9);font-family:"Exo 2",Inter,system-ui,sans-serif;background:radial-gradient(1200px 500px at 50% -200px,#12204a,#04060f)}
+.th-future .top{margin:10px 12px 0;border-radius:18px;border:1px solid var(--line);background:rgb(8 12 30/.7);backdrop-filter:blur(16px);box-shadow:0 10px 40px -12px rgb(0 0 0/.8),inset 0 1px 0 rgb(255 255 255/.06)}
+.th-future .top{gap:10px}.th-future .find{width:min(210px,100%)}
+.th-future .brand h1{font:700 18px/1.1 Orbitron,"Exo 2",sans-serif;letter-spacing:.08em}
+.th-future .brand p{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.04em}
+.th-future .banner{margin:8px 12px 0;border-radius:14px;background:rgb(54 224 255/.07);border:1px solid var(--line)}
+.th-future .sheet h2,.th-future #empty h2{font-family:Orbitron,"Exo 2",sans-serif;font-size:17px;letter-spacing:.06em}
+.th-future .btn{border-radius:10px;background:rgb(255 255 255/.04);transition:box-shadow .2s,border-color .2s,background .2s}
+.th-future .btn:hover:not(:disabled){border-color:var(--leaf);background:rgb(54 224 255/.08);box-shadow:0 0 20px -4px var(--leaf)}
+.th-future .pri{background:linear-gradient(100deg,#36e0ff,#8b7bff 60%,#ff4fd8);border:0;color:#04101c;font-weight:600}
+.th-future .theme,.th-future #sync,.th-future .find input{background:rgb(255 255 255/.04)}
+.th-future .theme button[aria-pressed=true]{background:linear-gradient(100deg,rgb(54 224 255/.25),rgb(139 123 255/.25));color:#fff;box-shadow:inset 0 0 0 1px rgb(54 224 255/.5)}
+.th-future .menu>div,.th-future .sug,.th-future #selbar,.th-future .zoom .btn{background:rgb(10 15 38/.82);backdrop-filter:blur(16px);border:1px solid var(--line)}
+.th-future #selbar{border-radius:20px;box-shadow:0 0 40px -10px rgb(54 224 255/.45),var(--sh)}
+.th-future .zoom .btn{border-radius:50%}
+.th-future .ov{background:rgb(2 4 14/.62);backdrop-filter:blur(3px)}
+.th-future .sheet{position:relative;background:rgb(9 14 36/.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 60px -20px rgb(54 224 255/.5),var(--sh)}
+.th-future .sheet::before,.th-future .sheet::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--leaf);pointer-events:none}
+.th-future .sheet::before{left:8px;top:8px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.th-future .sheet::after{right:8px;bottom:8px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.th-future .seg input:checked+span{box-shadow:0 0 18px -4px var(--gc)}
+.th-future #toast{background:#dff6ff;color:#04101c}
+.th-future .av{font-family:Orbitron,"Exo 2",sans-serif}
+.th-future #empty>div{background:rgb(9 14 36/.9);border:1px solid var(--line)}
+/* space */
+.th-future #stage{--gl:rgb(120 170 255/.06);background:
+  radial-gradient(460px circle at var(--px,50%) var(--py,40%),rgb(54 224 255/.10),transparent 65%),
+  linear-gradient(var(--gl) 1px,transparent 1px) var(--gx,0) var(--gy,0)/max(16px,calc(56px*var(--gk,1))) max(16px,calc(56px*var(--gk,1))),
+  linear-gradient(90deg,var(--gl) 1px,transparent 1px) var(--gx,0) var(--gy,0)/max(16px,calc(56px*var(--gk,1))) max(16px,calc(56px*var(--gk,1))),transparent;margin-top:6px}
+.th-future #stage::after{content:"";position:absolute;inset:-10%;pointer-events:none;z-index:-1;background:radial-gradient(40% 35% at 78% 20%,rgb(139 123 255/.22),transparent 70%),radial-gradient(35% 30% at 15% 80%,rgb(54 140 255/.18),transparent 70%),radial-gradient(25% 25% at 55% 55%,rgb(255 79 216/.07),transparent 70%);animation:neb 26s ease-in-out infinite}
+.th-future #stage{isolation:isolate}
+.th-future #stage::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 72% 34%,#bfe9ff,transparent),radial-gradient(1.2px 1.2px at 38% 72%,#fff,transparent),radial-gradient(1px 1px at 88% 82%,#d6c8ff,transparent),radial-gradient(1.6px 1.6px at 55% 8%,#9fe8ff,transparent),radial-gradient(1px 1px at 22% 58%,#fff,transparent),radial-gradient(1.2px 1.2px at 64% 92%,#fff,transparent),radial-gradient(1px 1px at 92% 12%,#fff,transparent);background-size:380px 380px;background-position:calc(var(--gx,0px)*.2) calc(var(--gy,0px)*.2);opacity:.7;animation:twinkle 4s ease-in-out infinite alternate}
+/* orbs */
+.th-future .card{perspective:none}
+.th-future .fl{animation:pop .5s cubic-bezier(.2,1.4,.4,1) backwards}
+.th-future .ci{background:none;border:0;box-shadow:none;padding:0;transform:none;border-radius:0}
+.th-future .card .ph{width:104px;height:104px;margin-top:8px;padding:5px;background:radial-gradient(circle,color-mix(in srgb,var(--gc) 30%,transparent),transparent 70%);box-shadow:0 0 34px -6px color-mix(in srgb,var(--gc) 75%,transparent);transition:scale .35s cubic-bezier(.2,1.4,.4,1),box-shadow .3s}
+.th-future .card .ph::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--gc),transparent 28%,var(--gc) 50%,transparent 78%,var(--gc));animation:rot 7s linear infinite;-webkit-mask:radial-gradient(circle,transparent 58%,#000 59%);mask:radial-gradient(circle,transparent 58%,#000 59%)}
+.th-future .card .ph::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--gc) 55%,transparent);animation:rot 26s linear infinite reverse}
+.th-future .card .ph img,.th-future .card .ph span{position:relative;z-index:1;border:2px solid #050a1e;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gc) 45%,#0b1230),#060b20 75%);color:#fff;font:700 22px Orbitron,"Exo 2",sans-serif;text-shadow:0 0 12px var(--gc)}
+.card .gl{display:none}
+.th-future .card .gl{display:block;position:absolute;inset:5px;border-radius:50%;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--mx,32%) var(--my,26%),rgb(255 255 255/.42),transparent 42%);opacity:.55;transition:opacity .3s}
+.th-future .card .nm{margin-top:12px;font:600 14px/1.2 "Exo 2",Inter,sans-serif;letter-spacing:.03em;color:#eef6ff;text-shadow:0 0 14px color-mix(in srgb,var(--gc) 70%,transparent),0 1px 2px #000}
+.th-future .card .yr{margin-top:6px;padding:2px 9px;border-radius:99px;border:1px solid color-mix(in srgb,var(--gc) 40%,transparent);background:rgb(6 10 28/.7);font:11px/1.6 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.05em;color:#a9c8f0}
+.th-future .card .rip{z-index:3;right:0;bottom:2px;background:#cfd8ee;color:#0b1230;border-color:#050a1e;width:24px;height:24px;line-height:22px;font-size:14px}
+.th-future .card:hover{z-index:3}
+.th-future .card:hover .ph{scale:1.16;box-shadow:0 0 60px 0 color-mix(in srgb,var(--gc) 85%,transparent)}
+.th-future .card:hover .ph::before{animation-duration:1.4s}
+.th-future .card:hover .gl{opacity:1}
+.th-future .card.rel .ph{box-shadow:0 0 52px -2px color-mix(in srgb,var(--gc) 90%,transparent)}
+.th-future .card.rel .nm{color:#fff}
+.th-future .card.sel{z-index:2}
+.th-future .card.sel .ph{box-shadow:0 0 0 2px rgb(255 255 255/.5),0 0 70px 4px rgb(54 224 255/.7)}
+.th-future .card.sel .ph::after{inset:-4px;border:2px solid var(--leaf);animation:ripple 1.8s ease-out infinite}
+.th-future .card.dim{opacity:.22}
+.th-future .card.dead .ci{background:none}
+.th-future .card.dead .ph{box-shadow:0 0 26px -8px rgb(150 160 190/.5)}
+.th-future .card.dead .ph::before{background:conic-gradient(#8a96b4,transparent 30%,#8a96b4 50%,transparent 80%,#8a96b4);animation-duration:16s}
+.th-future .card.dead .ph::after{border-color:rgb(150 160 190/.3)}
+.th-future .card.dead .ph span{background:radial-gradient(circle at 35% 30%,#2a3150,#080b18 75%);text-shadow:none;color:#c5cde0}
+.th-future .card.dead .nm{color:#b9c3da;text-shadow:none}
+.th-future .card.drop .ci{box-shadow:none}.th-future .card.drop .ph{box-shadow:0 0 0 4px var(--leaf),0 0 60px var(--leaf)}
+.th-future .card:focus-visible .ci{outline:none}.th-future .card:focus-visible .ph{outline:3px solid var(--leaf);outline-offset:8px}
+/* beams */
+.fb path{fill:none;stroke:rgb(110 175 255/.32);stroke-width:1.6;stroke-linecap:round}
+.fb.hi path{stroke:#6ff3ff;stroke-width:2.4}
+.fb.hi{filter:drop-shadow(0 0 5px rgb(54 224 255/.95))}
+.fpt circle{fill:#9fdcff;opacity:.8}
+.fpt.hi circle{fill:#fff;opacity:1}
+.fpt.hi{filter:drop-shadow(0 0 4px #36e0ff)}
+.fdm path{fill:#ff7be5}.fdm circle{fill:#6ff3ff}
+/* grid off */
+body.no-grid #stage{--dotc:transparent;--gl:transparent}
+#zGrid[aria-pressed=false]{opacity:.55}
+</style>
+<main id="stage" aria-label="Family tree canvas">
+  <div id="world"><svg id="links" aria-hidden="true"></svg><div id="nodes"></div></div>
+  <div id="empty" hidden><div class="ui"><h2>Start your tree</h2><p>Add yourself or the oldest relative you know, then grow it from there.</p><button class="btn pri" id="bFirst">+ Add the first person</button></div></div>
+  <div class="zoom ui"><button class="btn" id="zIn" aria-label="Zoom in">+</button><button class="btn" id="zFit" aria-label="Fit tree" title="Fit tree"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="btn" id="zOut" aria-label="Zoom out">−</button><button class="btn" id="zGrid" aria-pressed="true" aria-label="Show background grid" title="Show or hide the background grid"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button></div>
+  <div id="selbar" class="ui" hidden>
+    <div id="sbWho"></div>
+    <div class="sb-acts">
+      <button class="btn" data-rel="parent">+ Parent</button><button class="btn" data-rel="partner">+ Partner</button><button class="btn" data-rel="child">+ Child</button><button class="btn" data-rel="sibling">+ Sibling</button><button class="btn" data-act="edit">Edit</button><button class="btn danger" data-act="del">Delete</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(8 14 10/.5);display:grid;place-items:center;z-index:30;padding:12px;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--paper);border-radius:20px;box-shadow:var(--sh);width:min(520px,100%);max-height:calc(100dvh - 24px);overflow:auto;padding:18px 20px}
+.sheet.sm{width:min(380px,100%)}
+.sheet header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sheet h2{font:600 21px/1.2 Fraunces,Georgia,serif;margin:0}
+.x{border:0;background:none;font-size:26px;width:44px;height:44px;border-radius:10px}
+.fld{display:grid;gap:5px;margin-bottom:12px;font-size:14px;font-weight:500}
+.fld input,.fld select,.fld textarea{width:100%;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--soft);padding:9px 12px;font-size:16px;font-weight:400}
+.fld small{color:var(--mut);font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo{display:flex;gap:14px;align-items:center;border:2px dashed var(--line);border-radius:16px;padding:12px;margin-bottom:14px;transition:border-color .2s,background .2s}
+.photo.over{border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 10%,transparent)}
+#phPrev{width:96px;height:96px;border-radius:50%;flex:none;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--mut);font-size:12px;text-align:center}
+#phPrev img{width:100%;height:100%;object-fit:cover}
+.photo p{margin:0 0 8px;color:var(--mut);font-size:13px}
+.ph-btns{display:flex;flex-wrap:wrap;gap:6px}.ph-btns .btn{min-height:36px;padding:0 10px;font-size:13px}
+.seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-bottom:12px}
+.seg label{flex:1;text-align:center}.seg input{position:absolute;opacity:0}
+.seg span{display:block;padding:11px 6px;cursor:pointer;font-weight:500}
+.seg input:checked+span{background:var(--gc);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--leaf);outline-offset:-3px}
+.chk{display:flex;align-items:center;gap:10px;margin:-2px 0 14px;font-weight:500;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--leaf)}
+.sheet footer{display:flex;gap:8px;align-items:center;margin-top:6px}.sheet footer span{flex:1}
+.ac{position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh);padding:4px;z-index:40;max-height:320px;overflow:auto}
+.sug .hd{font-size:12px;color:var(--mut);padding:6px 10px 2px;font-weight:500}
+.sug button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:9px;min-height:44px}
+.sug button.on,.sug button:hover{background:var(--soft)}
+.sug button span{display:grid;line-height:1.25}.sug small{color:var(--mut);font-weight:400}
+.linkbox{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--leaf) 12%,var(--paper));border-radius:14px;padding:12px;margin-bottom:14px}
+.linkbox div{flex:1}.linkbox p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+#crC{display:block;margin:0 auto;border-radius:12px;touch-action:none;cursor:move;background:#111}
+.crrow{display:flex;gap:10px;align-items:center;margin:14px 0 4px}.crrow input{flex:1;accent-color:var(--leaf)}
+#camV{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+#toast{position:fixed;left:50%;top:14px;translate:-50% -30px;opacity:0;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;z-index:50;transition:.25s;pointer-events:none;max-width:calc(100% - 24px);font-size:14px}
+#toast.on{opacity:1;translate:-50% 0}
+@media(max-width:480px){.photo{flex-direction:column;text-align:center}.ph-btns{justify-content:center}.two{grid-template-columns:1fr}}
+</style>
+
+<div class="ov ui" id="ed" hidden><form class="sheet" id="edForm" novalidate>
+  <header><h2 id="edTitle">Add person</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+  <div class="fld" id="otherWrap" hidden><label for="fOther">Other parent</label><select id="fOther"></select></div>
+  <div class="linkbox" id="edLink" hidden></div>
+  <div class="fld"><label for="fName">Full name</label><div class="ac"><input id="fName" autocomplete="off" placeholder="Start typing — existing relatives will be suggested"><div class="sug" id="sug" role="listbox" hidden></div></div></div>
+  <div id="edFields">
+    <div class="photo" id="drop">
+      <div id="phPrev">No photo</div>
+      <div><p>Drag a photo here, or paste one with Ctrl+V / ⌘V</p>
+        <div class="ph-btns"><button type="button" class="btn" id="bUp">Upload</button><button type="button" class="btn" id="bCam">Camera</button><button type="button" class="btn" id="bPaste">Paste</button><button type="button" class="btn" id="bCrop" hidden>Crop</button><button type="button" class="btn danger" id="bRm" hidden>Remove</button></div></div>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Gender">
+      <label style="--gc:var(--m)"><input type="radio" name="g" value="male"><span>Male</span></label>
+      <label style="--gc:var(--f)"><input type="radio" name="g" value="female"><span>Female</span></label>
+      <label style="--gc:var(--o)"><input type="radio" name="g" value="other"><span>Other</span></label>
+    </div>
+    <div class="two">
+      <div class="fld"><label for="fBirth">Date of birth <small>optional</small></label><input id="fBirth" placeholder="1950 or 1950-03-12" inputmode="numeric"></div>
+      <div class="fld"><label for="fDeath">Date of death <small>optional</small></label><input id="fDeath" placeholder="leave empty if unknown" inputmode="numeric"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="fDead"> Deceased <small style="color:var(--mut);font-weight:400">— no date needed</small></label>
+    <div class="fld"><label for="fNotes">Notes <small>optional</small></label><textarea id="fNotes" rows="2" placeholder="Birthplace, maiden name, stories…"></textarea></div>
+  </div>
+  <footer><button type="button" class="btn danger" id="bDel">Delete</button><span></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri" id="bSave">Save</button></footer>
+</form></div>
+
+<div class="ov ui" id="cr" hidden><div class="sheet sm">
+  <header><h2>Crop photo</h2><button type="button" class="x" id="crX" aria-label="Close">×</button></header>
+  <canvas id="crC"></canvas>
+  <div class="crrow"><span aria-hidden="true">−</span><input type="range" id="crZ" min="1" max="5" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span><button type="button" class="btn ic" id="crRot" title="Rotate" aria-label="Rotate"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg></button></div>
+  <p style="margin:0 0 6px;color:var(--mut);font-size:13px;text-align:center">Drag to position · scroll or slide to zoom</p>
+  <footer><span></span><button type="button" class="btn" id="crNo">Cancel</button><button type="button" class="btn pri" id="crOk">Use photo</button></footer>
+</div></div>
+
+<div class="ov ui" id="cam" hidden><div class="sheet">
+  <header><h2>Take a picture</h2><button type="button" class="x" id="camX" aria-label="Close">×</button></header>
+  <video id="camV" autoplay playsinline muted></video>
+  <footer><button type="button" class="btn" id="camSw">Switch camera</button><span></span><button type="button" class="btn pri" id="camShot">Capture</button></footer>
+</div></div>
+
+<div class="ov ui" id="gh" hidden><form class="sheet" id="ghForm" novalidate>
+  <header><h2>Sync across devices</h2><button type="button" class="x" data-close aria-label="Close">×</button></header>
+  <p style="margin:0 0 10px">Once connected, every change is saved to a <b>private GitHub repository</b> by itself, and every device you connect shows the same tree. Set it up once per device.</p>
+  <ol style="margin:0 0 14px;padding-left:20px;display:grid;gap:6px">
+    <li><a href="https://github.com/new" target="_blank" rel="noopener">Create a private repository</a>, e.g. <code>family-tree-data</code>. Keep it separate from the public site.</li>
+    <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a fine-grained token</a>: give it access to that repository only, with <b>Contents: Read and write</b>.</li>
+    <li>Fill in the details below.</li></ol>
+  <div class="two"><div class="fld"><label for="ghO">GitHub username</label><input id="ghO" autocomplete="off" spellcheck="false"></div><div class="fld"><label for="ghR">Repository</label><input id="ghR" autocomplete="off" spellcheck="false" placeholder="family-tree-data"></div></div>
+  <div class="two"><div class="fld"><label for="ghT">Token</label><input id="ghT" type="password" autocomplete="off" placeholder="github_pat_…"></div><div class="fld"><label for="ghB">Branch</label><input id="ghB" autocomplete="off" value="main"></div></div>
+  <p style="margin:0 0 12px;color:var(--mut);font-size:13px">The token is kept in this browser only and is never put in the tree data. Don’t use this on a shared computer.</p>
+  <footer><button type="button" class="btn danger" id="ghOff" hidden>Disconnect</button><span></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Connect</button></footer>
+</form></div>
+
+<div class="ov ui" id="cf" hidden><div class="sheet sm">
+  <header><h2>Are you sure?</h2></header><p id="cfMsg" style="margin:0 0 14px"></p>
+  <footer><span></span><button type="button" class="btn" id="cfNo">Cancel</button><button type="button" class="btn pri" id="cfOk">Delete</button></footer>
+</div></div>
+
+<input type="file" id="fileUp" accept="image/*" hidden>
+<input type="file" id="fileCam" accept="image/*" capture="user" hidden>
+<input type="file" id="fileImp" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W=150,H=176,S=190,BG=44,RH=272,CY=58;
+const stage=$('#stage'),world=$('#world'),nodes=$('#nodes'),svg=$('#links');
+let st={people:{},unions:{},sample:false,title:'Our family'};
+let undoS=[],redoS=[],sel=null,hl=null,hov=null,hhl=null,IX={kids:{},byP:{}},pos={},cur={},els={},view={x:0,y:0,k:1};
+const newId=()=>Math.random().toString(36).slice(2,10);
+const clone=s=>({...s,people:Object.fromEntries(Object.entries(s.people).map(([k,v])=>[k,{...v}])),unions:Object.fromEntries(Object.entries(s.unions).map(([k,v])=>[k,{...v,partners:[...v.partners]}]))});
+const yr=s=>{const m=/\d{4}/.exec(s||'');return m?+m[0]:NaN};
+const isDead=p=>!!(p.dead||p.death);
+function lifespan(p){const b=yr(p.birth),d=yr(p.death);if(isDead(p)){if(!b&&!d)return'Deceased';return`${b||'?'} – ${d||'?'}`}return b?`Born ${b}`:''}
+const initials=n=>(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'?';
+const gcol=g=>({male:'var(--m)',female:'var(--f)',other:'var(--o)'}[g]||'var(--n)');
+const avatar=(p,s)=>p.photo?`<img class="av" src="${esc(p.photo)}" alt="" width="${s}" height="${s}" style="width:${s}px;height:${s}px">`:`<span class="av" style="width:${s}px;height:${s}px;background:${gcol(p.gender)}">${esc(initials(p.name))}</span>`;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3400)}
+const show=s=>$(s).hidden=false,hide=s=>$(s).hidden=true;
+
+/* ---------- indexes & relations ---------- */
+function ix(){const kids={},byP={};
+  for(const u of Object.values(st.unions)){kids[u.id]=[];for(const p of u.partners)(byP[p]=byP[p]||[]).push(u.id)}
+  for(const p of Object.values(st.people)){if(p.parents&&kids[p.parents])kids[p.parents].push(p.id);else p.parents=null}
+  const ky=id=>yr(st.people[id].birth)||1e4;
+  for(const k in kids)kids[k].sort((a,b)=>ky(a)-ky(b));
+  return{kids,byP}}
+function ancestors(id){const out=new Set,s=[id];while(s.length){const p=st.people[s.pop()];const u=p&&p.parents&&st.unions[p.parents];if(!u)continue;for(const q of u.partners)if(!out.has(q)){out.add(q);s.push(q)}}return out}
+function descendants(id,I){const out=new Set,s=[id];while(s.length){const x=s.pop();for(const u of I.byP[x]||[])for(const k of I.kids[u]||[])if(!out.has(k)){out.add(k);s.push(k)}}return out}
+const partnersOf=(id,I)=>{const r=[];for(const u of I.byP[id]||[])for(const q of st.unions[u].partners)if(q!==id&&!r.includes(q))r.push(q);return r};
+
+/* ---------- layout ---------- */
+function layout(){
+  const I=IX=ix(),P=st.people,U=Object.values(st.unions),ids=Object.keys(P);pos={};
+  if(!ids.length)return;
+  const g={};ids.forEach(i=>g[i]=0);
+  for(let it=0,ch=true;ch&&it<300;it++){ch=false;const up=(i,v)=>{if(g[i]<v){g[i]=v;ch=true}};
+    for(const u of U){const ks=I.kids[u.id];
+      if(u.partners.length){const m=Math.max(...u.partners.map(p=>g[p]));u.partners.forEach(p=>up(p,m));ks.forEach(k=>up(k,m+1))}
+      else if(ks.length){const m=Math.max(...ks.map(k=>g[k]));ks.forEach(k=>up(k,m))}}
+    for(const i of ids){if(P[i].parents)continue;let m=Infinity;for(const u of I.byP[i]||[])for(const k of I.kids[u])m=Math.min(m,g[k]);if(m<Infinity)up(i,m-1)}}
+  const mn=Math.min(...ids.map(i=>g[i]));ids.forEach(i=>g[i]-=mn);
+  const maxG=Math.max(...ids.map(i=>g[i]));
+  const rows=Array.from({length:maxG+1},()=>[]),seen=new Set;
+  const place=i=>{if(seen.has(i))return;
+    const ps=partnersOf(i,I).filter(q=>!seen.has(q)&&g[q]===g[i]);
+    const blk=ps.length>1?[ps[0],i,...ps.slice(1)]:[i,...ps];
+    blk.forEach(q=>seen.add(q));rows[g[i]].push(blk);
+    const pu=P[i].parents&&st.unions[P[i].parents];if(pu&&!pu.partners.length)I.kids[pu.id].forEach(place);
+    for(const q of blk)for(const u of I.byP[q]||[])for(const k of I.kids[u])place(k)};
+  [...ids].sort((a,b)=>g[a]-g[b]).forEach(i=>{if(!P[i].parents)place(i)});ids.forEach(place);
+  // crossing reduction
+  const parIn=q=>{const u=P[q].parents&&st.unions[P[q].parents];return u?u.partners:[]};
+  const kidsOf=q=>(I.byP[q]||[]).flatMap(u=>I.kids[u]);
+  const flat=()=>{const x={};rows.forEach(r=>{let n=0;r.forEach(b=>b.forEach(q=>x[q]=n++))});return x};
+  const cross=()=>{const x=flat(),E=rows.map(()=>[]);let c=0;for(const q of ids)for(const p of parIn(q))if(g[p]===g[q]-1)E[g[q]].push([x[p],x[q]]);
+    for(const e of E)for(let a=0;a<e.length;a++)for(let b=a+1;b<e.length;b++)if((e[a][0]-e[b][0])*(e[a][1]-e[b][1])<0)c++;return c};
+  const snap=()=>rows.map(r=>r.map(b=>[...b]));let best=snap(),bc=cross();
+  for(let it=0;it<4&&bc>0;it++)for(const dir of[1,-1]){
+    const order=dir>0?rows.map((_,i)=>i).slice(1):rows.map((_,i)=>i).reverse().slice(1);
+    for(const r of order){const x=flat();
+      const nb=rows[r].map(b=>{let s=0,n=0;for(const q of b){const rel=dir>0?parIn(q).filter(p=>g[p]===r-1):kidsOf(q).filter(k=>g[k]===r+1);for(const y of rel){s+=x[y];n++}}return{b,v:n?s/n:null}});
+      const mov=nb.filter(o=>o.v!=null).sort((a,b)=>a.v-b.v);rows[r]=nb.map(o=>o.v==null?o.b:mov.shift().b)}
+    const c=cross();if(c<bc){bc=c;best=snap()}}
+  best.forEach((r,i)=>rows[i]=r);
+  // x positioning
+  const X={};
+  const meta=rows.map(r=>{const ord=[],off=[],blk=[];let o=0;r.forEach((b,bi)=>b.forEach((q,j)=>{if(ord.length)o+=j?S:S+BG;ord.push(q);off.push(o);blk.push(bi)}));return{ord,off,blk}});
+  meta.forEach(m=>m.ord.forEach((q,i)=>X[q]=m.off[i]));
+  const fit=(m,d,w)=>{const B=[];d.forEach((v,i)=>{B.push({s:(v-m.off[i])*w[i],w:w[i],n:1});while(B.length>1&&B[B.length-2].s/B[B.length-2].w>B[B.length-1].s/B[B.length-1].w){const b=B.pop(),a=B[B.length-1];a.s+=b.s;a.w+=b.w;a.n+=b.n}});
+    let i=0;for(const b of B){const v=b.s/b.w;for(let k=0;k<b.n;k++,i++)X[m.ord[i]]=v+m.off[i]}};
+  const td=r=>{const m=meta[r],sh=rows[r].map(()=>({s:0,n:0}));
+    m.ord.forEach((q,i)=>{const u=P[q].parents&&st.unions[P[q].parents];if(!u)return;const ps=u.partners.filter(p=>g[p]<g[q]);if(!ps.length)return;
+      const c=ps.reduce((s,p)=>s+X[p],0)/ps.length,sib=m.ord.filter(k=>P[k].parents===u.id),k=sib.indexOf(q);sh[m.blk[i]].s+=c+(k-(sib.length-1)/2)*S-X[q];sh[m.blk[i]].n++});
+    fit(m,m.ord.map((q,i)=>X[q]+(sh[m.blk[i]].n?sh[m.blk[i]].s/sh[m.blk[i]].n:0)),m.ord.map((q,i)=>sh[m.blk[i]].n?1:.05))};
+  const bu=r=>{const m=meta[r],sh=rows[r].map(()=>({s:0,n:0}));
+    m.ord.forEach((q,i)=>{for(const uid of I.byP[q]||[]){const ks=I.kids[uid].filter(k=>g[k]>r);if(!ks.length)continue;const ps=st.unions[uid].partners.filter(p=>g[p]===r);
+      const pc=ps.reduce((s,p)=>s+X[p],0)/ps.length,xs=ks.map(k=>X[k]),kc=(Math.min(...xs)+Math.max(...xs))/2;sh[m.blk[i]].s+=kc-pc;sh[m.blk[i]].n++}});
+    fit(m,m.ord.map((q,i)=>X[q]+(sh[m.blk[i]].n?sh[m.blk[i]].s/sh[m.blk[i]].n:0)),m.ord.map((q,i)=>sh[m.blk[i]].n?1:.05))};
+  for(let it=0;it<10;it++){for(let r=1;r<rows.length;r++)td(r);for(let r=rows.length-2;r>=0;r--)bu(r)}
+  const mx=Math.min(...ids.map(i=>X[i]));
+  ids.forEach(i=>pos[i]={x:X[i]-mx,y:g[i]*RH});
+  $('#stats').textContent=`${ids.length} ${ids.length===1?'person':'people'} · ${maxG+1} generation${maxG?'s':''}`;
+}
+
+/* ---------- drawing ---------- */
+const orth=(x1,y1,yb,x2,y2)=>{if(Math.abs(x2-x1)<1)return`M${x1} ${y1}V${y2}`;const r=Math.max(0,Math.min(14,Math.abs(x2-x1)/2,(yb-y1)/2,(y2-yb)/2)),s=Math.sign(x2-x1);
+  return`M${x1} ${y1}V${yb-r}Q${x1} ${yb} ${x1+s*r} ${yb}H${x2-s*r}Q${x2} ${yb} ${x2} ${yb+r}V${y2}`};
+const rings=(x,y)=>`<circle cx="${x-4}" cy="${y}" r="5"/><circle cx="${x+4}" cy="${y}" r="5"/>`;
+function linksSVG(C){let a='',b='',cz='',r='';const hl_=hl||hhl,sel_=hl?sel:hov;
+  for(const u of Object.values(st.unions)){const ps=u.partners.filter(p=>C[p]),ks=(IX.kids[u.id]||[]).filter(k=>C[k]);let ux,uy;
+    if(ps.length===2){const[p,q]=ps.map(i=>C[i]).sort((m,n)=>m.x-n.x),[tp,tq]=ps.map(i=>pos[i]||C[i]);
+      const hi=hl_&&(ps.includes(sel_)||ps.every(i=>hl_.has(i)));
+      if(Math.abs(tp.y-tq.y)<1&&Math.abs(tp.x-tq.x)<S+BG+1){const d=`<path d="M${p.x+W/2} ${p.y+CY}H${q.x-W/2}"/>`;hi?b+=d:a+=d;ux=(p.x+q.x)/2;uy=p.y+CY;r+=rings(ux,uy)}
+      else{const top=Math.min(p.y,q.y)-90;cz+=`<path d="M${p.x} ${p.y}C${p.x} ${top} ${q.x} ${top} ${q.x} ${q.y}"/>`;r+=rings((p.x+q.x)/2,(p.y+q.y)/8+.75*top);
+        const kc=ks.length?ks.reduce((s,k)=>s+C[k].x,0)/ks.length:p.x,n=Math.abs(p.x-kc)<Math.abs(q.x-kc)?p:q;ux=n.x;uy=n.y+H}}
+    else if(ps.length===1){ux=C[ps[0]].x;uy=C[ps[0]].y+H}
+    if(!ks.length)continue;
+    if(!ps.length){const xs=ks.map(k=>C[k].x),y=Math.min(...ks.map(k=>C[k].y))-34;a+=`<path d="M${Math.min(...xs)} ${y}H${Math.max(...xs)}"/>`;ks.forEach(k=>a+=`<path d="M${C[k].x} ${y}V${C[k].y}"/>`);continue}
+    for(const k of ks){const c=C[k],d=`<path d="${orth(ux,uy,c.y-34,c.x,c.y)}"/>`;hl_&&hl_.has(k)&&ps.some(p=>hl_.has(p))?b+=d:a+=d}}
+  return`<g class="ln">${a}</g><g class="ln cz">${cz}</g><g class="ln hi">${b}</g><g class="rg">${r}</g>`}
+function paint(){const F=fx.on;let C=cur;if(F){C={};for(const id in cur){const o=fx.off[id];C[id]=o?{x:cur[id].x+o.x,y:cur[id].y+o.y}:cur[id]}}
+  for(const id in C){const e=els[id];if(e)e.style.transform=`translate(${(C[id].x-W/2).toFixed(1)}px,${C[id].y.toFixed(1)}px)`}
+  svg.innerHTML=F?linksFuture(C):linksSVG(C)}
+/* future: orb drift, cursor field, beams with travelling particles */
+const fx={on:false,raf:0,off:{},seed:{},mouse:null};
+const seedOf=id=>fx.seed[id]||(fx.seed[id]=(()=>{const h=hash(id);const r=i=>parseInt(h.slice(i,i+3),36)%997/997;return{a:.35+r(0)*.45,b:.25+r(2)*.4,c:.3+r(4)*.45,p:r(6)*6.28,q:r(8)*6.28,u:r(1)}})());
+function fxTick(t){fx.raf=0;if(!fx.on)return;const T=t/1000,m=fx.mouse;
+  for(const id in cur){const s=seedOf(id),c=cur[id];
+    let tx=Math.sin(T*s.a+s.p)*9+Math.sin(T*s.b*.5+s.q)*5,ty=Math.cos(T*s.c+s.q)*11+Math.sin(T*s.a*.6+s.p)*4;
+    if(m){const dx=c.x-m.x,dy=c.y+60-m.y,d=Math.hypot(dx,dy);
+      if(id===hov){tx+=-dx*.14;ty+=-dy*.14}
+      else if(d<320&&d>1){const f=(1-d/320)**2*42;tx+=dx/d*f;ty+=dy/d*f}}
+    const o=fx.off[id]||(fx.off[id]={x:tx,y:ty});o.x+=(tx-o.x)*.09;o.y+=(ty-o.y)*.09}
+  paint();fx.raf=requestAnimationFrame(fxTick)}
+function fxSet(on){fx.on=on&&!RM;if(fx.on){if(!fx.raf)fx.raf=requestAnimationFrame(fxTick)}else{cancelAnimationFrame(fx.raf);fx.raf=0;fx.off={};paint()}}
+const n1=v=>v.toFixed(1);
+function linksFuture(C){let a='',b='',p='',bp='',r='';const H=hl||hhl,S=hl?sel:hov,T=performance.now()/1000,OC=60,OR=52;
+  for(const u of Object.values(st.unions)){const ps=u.partners.filter(i=>C[i]),ks=(IX.kids[u.id]||[]).filter(k=>C[k]);let ux,uy;
+    if(ps.length===2){const[P,Q]=ps.map(i=>C[i]).sort((m,n)=>m.x-n.x),x1=P.x,y1=P.y+OC,x2=Q.x,y2=Q.y+OC,mx=(x1+x2)/2,my=Math.min(y1,y2)-Math.max(16,Math.abs(x2-x1)*.14);
+      const hi=H&&(ps.includes(S)||ps.every(i=>H.has(i))),d=`<path d="M${n1(x1)} ${n1(y1)}Q${n1(mx)} ${n1(my)} ${n1(x2)} ${n1(y2)}"/>`;hi?b+=d:a+=d;
+      ux=mx;uy=(y1+y2)/4+my/2;const z=5+Math.sin(T*3+ux*.01)*1.2;r+=`<path d="M${n1(ux)} ${n1(uy-z)}L${n1(ux+z)} ${n1(uy)}L${n1(ux)} ${n1(uy+z)}L${n1(ux-z)} ${n1(uy)}Z"/>`}
+    else if(ps.length===1){ux=C[ps[0]].x;uy=C[ps[0]].y+OC+OR+4}
+    if(!ks.length)continue;
+    if(!ps.length){ux=ks.reduce((s,k)=>s+C[k].x,0)/ks.length;uy=Math.min(...ks.map(k=>C[k].y))-70;r+=`<circle cx="${n1(ux)}" cy="${n1(uy)}" r="4"/>`}
+    for(const k of ks){const c=C[k],cx=c.x,cy=c.y+OC-OR-2,dy=cy-uy,c1=uy+dy*.55,c2=cy-dy*.55,hi=H&&H.has(k)&&(!ps.length||ps.some(q=>H.has(q)));
+      const d=`<path d="M${n1(ux)} ${n1(uy)}C${n1(ux)} ${n1(c1)} ${n1(cx)} ${n1(c2)} ${n1(cx)} ${n1(cy)}"/>`;hi?b+=d:a+=d;
+      for(let j=0;j<(hi?3:1);j++){const ph=(((T*(hi?.55:.22)+seedOf(k).u+j/3)%1)+1)%1,q=1-ph,
+        px=q*q*q*ux+3*q*q*ph*ux+3*q*ph*ph*cx+ph*ph*ph*cx,py=q*q*q*uy+3*q*q*ph*c1+3*q*ph*ph*c2+ph*ph*ph*cy,c2s=`<circle cx="${n1(px)}" cy="${n1(py)}" r="${hi?3:2}"/>`;hi?bp+=c2s:p+=c2s}}}
+  return`<g class="fb">${a}</g><g class="fpt">${p}</g><g class="fb hi">${b}</g><g class="fpt hi">${bp}</g><g class="fdm">${r}</g>`}
+function renderCards(){
+  for(const id in els)if(!st.people[id]){const e=els[id];e.classList.add('out');setTimeout(()=>e.remove(),260);delete els[id]}
+  for(const p of Object.values(st.people)){let e=els[p.id];
+    if(!e){e=els[p.id]=document.createElement('div');e.dataset.id=p.id;const r=parseInt(hash(p.id).slice(0,4),36)%1000/1000;e.style.setProperty('--dl',(-r*7).toFixed(2)+'s');e.style.setProperty('--fd',(5.5+r*3).toFixed(2)+'s');e.tabIndex=0;e.setAttribute('role','button');nodes.append(e)}
+    e.className=`card g-${p.gender||'none'}${isDead(p)?' dead':''}${sel===p.id?' sel':''}${hl&&!hl.has(p.id)?' dim':''}${hhl&&hhl.has(p.id)&&p.id!==hov?' rel':''}`;
+    e.setAttribute('aria-label',`${p.name}${lifespan(p)?', '+lifespan(p):''}`);
+    const h=`<div class="fl"><div class="ci"><div class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="" draggable="false">`:`<span>${esc(initials(p.name))}</span>`}<b class="gl"></b>${isDead(p)?'<i class="rip" title="Deceased">†</i>':''}</div><div class="nm">${esc(p.name||'Unnamed')}</div><div class="yr">${esc(lifespan(p))}</div></div></div>`;
+    if(e._h!==h){e.innerHTML=h;e._h=h}}}
+let an;function animateTo(origin){
+  const o=origin&&(cur[origin]||pos[origin]),from={};for(const id in pos)from[id]=cur[id]||(o?{...o}:{...pos[id]});
+  for(const id in cur)if(!pos[id])delete cur[id];
+  const t0=performance.now(),D=RM?0:560;cancelAnimationFrame(an);
+  const f=t=>{const k=D?Math.min(1,(t-t0)/D):1,e=1-Math.pow(1-k,3);for(const id in pos){const a=from[id],b=pos[id];cur[id]={x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e}}if(!fx.on)paint();if(k<1)an=requestAnimationFrame(f)};
+  an=requestAnimationFrame(f)}
+function computeHL(){if(!sel||!st.people[sel]){sel=null;hl=null;return}hl=new Set([sel,...ancestors(sel),...descendants(sel,IX),...partnersOf(sel,IX)])}
+function relayout(origin){layout();computeHL();renderCards();animateTo(origin);updSel();
+  $('#empty').hidden=!!Object.keys(st.people).length;$('#banner').hidden=!st.sample;$('#ttl').textContent=st.title||'Our family'}
+function select(id){sel=id;if(id){hov=null;hhl=null}computeHL();renderCards();paint();updSel()}
+function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;if(!p)return;
+  $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(p.name)}</b><small>${esc(lifespan(p))}</small></span>`;
+  const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2)}
+
+/* ---------- view ---------- */
+const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.setProperty('--gx',view.x+'px');stage.style.setProperty('--gy',view.y+'px');stage.style.setProperty('--gk',view.k)};
+let vt;function tween(to){cancelAnimationFrame(vt);const fr={...view},t0=performance.now(),D=RM?1:420;
+  const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);view={x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e,k:fr.k+(to.k-fr.k)*e};applyView();if(k<1)vt=requestAnimationFrame(f)};vt=requestAnimationFrame(f)}
+function fitView(anim=true){const v=Object.values(pos);if(!v.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of v){a=Math.min(a,p.x-W/2);b=Math.min(b,p.y);c=Math.max(c,p.x+W/2);d=Math.max(d,p.y+H)}
+  const R=stage.getBoundingClientRect(),pb=innerWidth<640?150:80,k=Math.max(.15,Math.min(1.1,(R.width-48)/(c-a),(R.height-40-pb)/(d-b)));
+  const to={k,x:(R.width-(c-a)*k)/2-a*k,y:Math.max(20,(R.height-pb-(d-b)*k)/2)-b*k};anim?tween(to):(view=to,applyView())}
+function centerOn(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),k=Math.max(view.k,.75);tween({k,x:R.width/2-p.x*k,y:R.height/2-60-(p.y+H/2)*k})}
+function ensureVisible(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),sx=view.x+p.x*view.k,sy=view.y+p.y*view.k;
+  if(sx<80||sx>R.width-80||sy<20||sy+H*view.k>R.height-120)centerOn(id)}
+function zoomAt(px,py,f){const k=Math.max(.12,Math.min(2.5,view.k*f));view={k,x:px-(px-view.x)*k/view.k,y:py-(py-view.y)*k/view.k};applyView()}
+
+/* ---------- local cache ---------- */
+let dbp;const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('family-tree',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+async function idbGet(){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('tree');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+let svT;function saveLocal(){clearTimeout(svT);svT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:2,st,base:sync.base,bid:sync.bid},'tree');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){if(!sync.be)setSync('warn','Not saving — browser storage is blocked')}},200)}
+function save(){saveLocal();schedulePush()}
+function sanitize(d){if(!d||typeof d!=='object'||!d.people||typeof d.people!=='object')throw new Error('bad');const P={},U={};
+  for(const[k,v]of Object.entries(d.people)){if(!v||typeof v!=='object')continue;P[k]={id:k,name:String(v.name||'').slice(0,200),gender:['male','female','other'].includes(v.gender)?v.gender:'',birth:String(v.birth||'').slice(0,40),death:String(v.death||'').slice(0,40),dead:!!(v.dead||v.death),notes:String(v.notes||'').slice(0,4000),photo:typeof v.photo==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v.photo)?v.photo:null,parents:v.parents?String(v.parents):null}}
+  for(const[k,v]of Object.entries(d.unions||{})){if(!v)continue;U[k]={id:k,partners:[...new Set((Array.isArray(v.partners)?v.partners:[]).map(String))].filter(p=>P[p]).slice(0,2)}}
+  for(const p of Object.values(P))if(p.parents&&!U[p.parents])p.parents=null;
+  return{people:P,unions:U,sample:!!d.sample,title:String(d.title||'Our family').slice(0,80)}}
+
+/* ---------- cloud sync: one document per person, partnership and photo; three-way merge ---------- */
+const KEYRE=/^(meta|[puf]-[\w.~:@+-]{1,120})$/;
+const hc=new Map;function hash(s){let c=hc.get(s);if(c)return c;let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const x=s.charCodeAt(i);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);c=(b>>>0).toString(36)+(a>>>0).toString(36);if(hc.size>3000)hc.clear();hc.set(s,c);return c}
+const sstr=o=>JSON.stringify(o,Object.keys(o).sort());
+function toDocs(s){const D={meta:{title:s.title||'Our family'}};
+  for(const p of Object.values(s.people)){const{photo,...r}=p;const d={...r,ph:photo?hash(photo):''};D['p-'+p.id]=d;if(photo)D['f-'+d.ph]={d:photo}}
+  for(const u of Object.values(s.unions))D['u-'+u.id]={id:u.id,partners:[...u.partners]};
+  const S={};for(const k in D)S[k]=sstr(D[k]);return S}
+function fromDocs(S){const d={people:{},unions:{},title:'Our family'};
+  for(const k in S){let o;try{o=JSON.parse(S[k])}catch{continue}
+    if(k==='meta')d.title=o.title;else if(k[0]==='p'){o.photo=o.ph&&S['f-'+o.ph]?JSON.parse(S['f-'+o.ph]).d:null;d.people[k.slice(2)]=o}else if(k[0]==='u')d.unions[k.slice(2)]=o}
+  return sanitize(d)}
+const merge=(L,R,B)=>{const M={};for(const k of new Set([...Object.keys(L),...Object.keys(R),...Object.keys(B)])){const v=L[k]===B[k]?R[k]:L[k];if(v!==undefined)M[k]=v}return M};
+function gc(M){const refs=new Set;for(const k in M)if(k[0]==='p'){try{const h=JSON.parse(M[k]).ph;if(h)refs.add('f-'+h)}catch{}}for(const k in M)if(k[0]==='f'&&!refs.has(k))delete M[k];return M}
+const same=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).length&&ka.every(k=>a[k]===b[k])};
+const diffK=(M,R)=>[...new Set([...Object.keys(M),...Object.keys(R)])].filter(k=>M[k]!==R[k]);
+const hasPeople=M=>Object.keys(M).some(k=>k[0]==='p');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sync={be:null,bid:null,base:{},remote:null,busy:false,again:false,ro:false};
+function setSync(s,t){const b=$('#sync');b.dataset.s=s;$('#syncT').textContent=t;b.title=t}
+let pT,rT;
+function schedulePush(){if(!sync.be||sync.ro)return;setSync('busy','Saving…');clearTimeout(pT);pT=setTimeout(syncNow,sync.be.kind==='db'?600:2000)}
+function applyRemote(M){st=fromDocs(M);st.sample=false;if(sel&&!st.people[sel])sel=null;relayout()}
+async function syncNow(){const be=sync.be;if(!be)return;if(sync.busy){sync.again=true;return}sync.busy=true;clearTimeout(rT);
+  try{let n=0;do{sync.again=false;
+      const L=st.sample?{...sync.base}:toDocs(st);
+      const R=be.kind==='db'?sync.remote:await be.pull(L);if(!R)break;
+      const M=sync.ro?{...R}:gc(merge(L,R,sync.base));
+      const keys=diffK(M,R);
+      if(keys.length){setSync('busy','Saving…');try{await be.push(M,R,keys)}catch(e){if(e&&e.conflict&&n++<4){sync.again=true;continue}throw e}}
+      sync.base=M;
+      const now=st.sample?L:toDocs(st);
+      if(!same(now,L))sync.again=true;
+      else if(!same(L,M)&&!(st.sample&&!hasPeople(M)))applyRemote(M);
+    }while(sync.again);
+    if(sync.be===be)setSync(sync.ro?'ro':'ok',sync.ro?'View only':be.kind==='db'?'Saved · on all your devices':'Synced to GitHub');saveLocal()}
+  catch(e){console.warn(e);const c=e&&e.code;
+    if(c==='invalid_argument'){sync.ro=true;document.body.classList.add('ro');setSync('ro','View only')}
+    else if(c==='quota_exceeded')setSync('warn','Cloud storage is full — saved on this device');
+    else if(e&&(e.status===401||e.status===403))setSync('warn','GitHub refused the token — click to reconnect');
+    else{setSync('warn','Offline — saved on this device, retrying');rT=setTimeout(syncNow,30000)}
+    saveLocal()}
+  finally{sync.busy=false}}
+function startBackend(be,id){if(sync.bid!==id){sync.base={};sync.bid=id}sync.be=be;sync.remote=null;if(be.kind==='gh')syncNow()}
+// Claude account storage (when the page is opened in Claude)
+function dbBackend(db){const col=db.collection('tree');
+  const be={kind:'db',async push(M,R,keys){for(const k of keys){const ref=col.doc(k);for(let t=0;;t++){try{M[k]===undefined?await ref.delete():await ref.set(JSON.parse(M[k]));break}catch(e){if(e&&e.code==='unavailable'&&t<1){await sleep(400+Math.random()*800);continue}throw e}}}}};
+  const timer=setTimeout(()=>{if(!sync.remote)setSync('warn','Can’t reach your account yet — saved on this device')},10000);
+  col.onSnapshot(snap=>{if(snap.metadata.fromCache)return;clearTimeout(timer);const R={};
+      for(const d of snap.docs){if(!KEYRE.test(d.id))continue;const o=d.data();if(o&&typeof o==='object')R[d.id]=sstr(o)}
+      sync.remote=R;syncNow()},
+    e=>{clearTimeout(timer);setSync('warn','Account storage unavailable — saved on this device')});
+  return be}
+// GitHub repository storage (when the page is hosted elsewhere, e.g. GitHub Pages)
+const b64e=str=>{const by=new TextEncoder().encode(str);let s='';for(let i=0;i<by.length;i+=0x8000)s+=String.fromCharCode(...by.subarray(i,i+0x8000));return btoa(s)};
+const b64d=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghBackend(cfg){const api=`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`,H={Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},file='family-tree.json';let sha=null;
+  const fail=(r,f)=>{const e=new Error('GitHub '+r.status);e.status=r.status;if(f&&(r.status===409||r.status===422))e.conflict=true;return e};
+  const get=async p=>{const r=await fetch(`${api}/contents/${p}?ref=${encodeURIComponent(cfg.branch)}`,{headers:H,cache:'no-store'});if(r.status===404)return null;if(!r.ok)throw fail(r);return r.json()};
+  const body=async j=>{if(j.content)return j.content;const r=await fetch(`${api}/git/blobs/${j.sha}`,{headers:H});if(!r.ok)throw fail(r);return(await r.json()).content};
+  const put=async(p,b64,s,msg,f)=>{const r=await fetch(`${api}/contents/${p}`,{method:'PUT',headers:H,body:JSON.stringify({message:msg,content:b64,branch:cfg.branch,...(s?{sha:s}:{})})});if(!r.ok)throw fail(r,f);return r.json()};
+  return{kind:'gh',
+    async pull(L){const j=await get(file);if(!j){sha=null;return{}}sha=j.sha;const d=JSON.parse(b64d(await body(j))),R={};
+      for(const[k,o]of Object.entries(d.docs||{}))if(KEYRE.test(k)&&k[0]!=='f'&&o&&typeof o==='object')R[k]=sstr(o);
+      for(const[h,ext]of Object.entries(d.photos||{})){if(!/^[a-z0-9]+$/.test(h)||!/^(jpeg|png|webp|gif)$/.test(ext))continue;const k='f-'+h,have=L[k]||sync.base[k];
+        if(have){R[k]=have;continue}const pj=await get(`photos/${h}.${ext}`);if(pj)R[k]=sstr({d:`data:image/${ext};base64,`+(await body(pj)).replace(/\s/g,'')})}
+      return R},
+    async push(M,R,keys){for(const k of keys){if(k[0]!=='f'||!M[k])continue;const m=/^data:image\/(\w+);base64,(.+)$/.exec(JSON.parse(M[k]).d);if(!m)continue;
+        try{await put(`photos/${k.slice(2)}.${m[1]}`,m[2],null,'Add photo')}catch(e){if(e.status!==422)throw e}}
+      const docs={},photos={};for(const k in M){const o=JSON.parse(M[k]);if(k[0]==='f')photos[k.slice(2)]=(/^data:image\/(\w+)/.exec(o.d)||[])[1]||'jpeg';else docs[k]=o}
+      const r=await put(file,b64e(JSON.stringify({format:'family-tree',version:2,saved:new Date().toISOString(),docs,photos})),sha,'Update family tree',true);sha=r.content.sha}}}
+function ghCfg(){try{return JSON.parse(localStorage.getItem('ft-github')||'null')}catch{return null}}
+function startGh(cfg){startBackend(ghBackend(cfg),`gh:${cfg.owner}/${cfg.repo}@${cfg.branch}`)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sync.be&&sync.be.kind==='gh')syncNow()});
+setInterval(()=>{if(!document.hidden&&sync.be&&sync.be.kind==='gh'&&!sync.busy)syncNow()},60000);
+const inClaude=!!(window.claude&&typeof window.claude.use==='function');
+$('#sync').onclick=()=>{if(sync.be&&sync.be.kind==='db')return toast(sync.ro?'You can view this tree but not change it':'Every change saves to your Claude account by itself and appears wherever you open this page');
+  if(inClaude)return toast('Saved in this browser — sign in to Claude to save to your account');
+  const c=ghCfg()||{};const h=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+  $('#ghO').value=c.owner||h;$('#ghR').value=c.repo||'';$('#ghB').value=c.branch||'main';$('#ghT').value=c.token||'';$('#ghOff').hidden=!c.token;show('#gh')};
+$('#gh').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='gh')hide('#gh')});
+$('#ghOff').onclick=()=>{try{localStorage.removeItem('ft-github')}catch{}sync.be=null;hide('#gh');setSync('off','This device only · Set up sync');toast('Disconnected — your tree stays in GitHub and on this device')};
+$('#ghForm').addEventListener('submit',async e=>{e.preventDefault();const v=id=>$(id).value.trim();
+  const cfg={owner:v('#ghO'),repo:v('#ghR'),branch:v('#ghB')||'main',token:v('#ghT')};
+  if(!cfg.owner||!cfg.repo||!cfg.token)return toast('Fill in username, repository and token');
+  if(!/^[\w.-]+$/.test(cfg.owner)||!/^[\w.-]+$/.test(cfg.repo))return toast('The username or repository name looks wrong');
+  try{const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}`,{headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.status===401)return toast('GitHub didn’t accept that token');if(r.status===404||r.status===403)return toast('Repository not found, or the token can’t access it');if(!r.ok)return toast('GitHub error '+r.status);
+    const j=await r.json();if(j.permissions&&j.permissions.push===false)return toast('This token can read but not write — give it Contents: Read and write');
+    if(!j.private&&!await ask('This repository is public, so anyone could see your family’s names, dates and photos. Connect anyway?','Connect anyway'))return;
+  }catch{return toast('Couldn’t reach GitHub — check your connection')}
+  try{localStorage.setItem('ft-github',JSON.stringify(cfg))}catch{}
+  hide('#gh');setSync('busy','Connecting…');startGh(cfg)});
+const updUndo=()=>{$('#bUndo').disabled=!undoS.length;$('#bRedo').disabled=!redoS.length};
+function commit(snap,origin){undoS.push(snap);if(undoS.length>60)undoS.shift();redoS=[];if(st.sample&&Object.keys(snap.people).length)st.sample=false;updUndo();save();relayout(origin)}
+function undo(){if(!undoS.length)return;redoS.push(clone(st));st=undoS.pop();updUndo();save();relayout()}
+function redo(){if(!redoS.length)return;undoS.push(clone(st));st=redoS.pop();updUndo();save();relayout()}
+
+/* ---------- editing relations ---------- */
+function applyRel(rel,t,x,other){const I=ix(),T=st.people[t],X=st.people[x];if(x===t)return'Pick someone other than the same person';
+  const anc=ancestors(t),des=descendants(t,I);
+  if(rel==='partner'){if((I.byP[t]||[]).some(u=>st.unions[u].partners.includes(x)))return`${X.name} is already a partner of ${T.name}`;
+    if(anc.has(x)||des.has(x))return'A direct ancestor or descendant can’t be added as a partner';
+    const solo=(I.byP[t]||[]).map(u=>st.unions[u]).find(u=>u.partners.length===1);
+    if(solo&&!(I.byP[x]||[]).length)solo.partners.push(x);else{const id=newId();st.unions[id]={id,partners:[t,x]}}}
+  else if(rel==='child'){if(X.parents)return`${X.name} already has parents in the tree`;if(anc.has(x))return'That would make someone their own ancestor';
+    let u=other&&st.unions[other];if(!u){u=(I.byP[t]||[]).map(i=>st.unions[i]).find(v=>v.partners.length===1);if(!u){const id=newId();u=st.unions[id]={id,partners:[t]}}}X.parents=u.id}
+  else if(rel==='parent'){if(des.has(x))return'That would make someone their own ancestor';
+    const u=T.parents&&st.unions[T.parents];
+    if(!u){const id=newId();st.unions[id]={id,partners:[x]};T.parents=id}
+    else{if(u.partners.includes(x))return`${X.name} is already a parent`;if(u.partners.length>=2)return`${T.name} already has two parents`;u.partners.push(x)}}
+  else if(rel==='sibling'){if(X.parents)return`${X.name} already has parents in the tree`;if(anc.has(x)||des.has(x))return'A direct ancestor or descendant can’t be a sibling';
+    if(!T.parents){const id=newId();st.unions[id]={id,partners:[]};T.parents=id}X.parents=T.parents}
+  return null}
+function deletePerson(id){for(const u of Object.values(st.unions))u.partners=u.partners.filter(p=>p!==id);delete st.people[id];
+  const I=ix();for(const u of Object.values(st.unions)){const ks=I.kids[u.id];
+    if((!u.partners.length&&ks.length<=1)||(u.partners.length===1&&!ks.length)||(!u.partners.length&&!ks.length)){ks.forEach(k=>st.people[k].parents=null);delete st.unions[u.id]}}}
+
+/* ---------- suggestions ---------- */
+function attachSug(inp,box,cands,pick,{auto=false,head=''}={}){let items=[],a=-1;
+  const mark=()=>box.querySelectorAll('button').forEach((c,i)=>c.classList.toggle('on',i===a));
+  const render=()=>{const q=norm(inp.value);if(!q){box.hidden=true;items=[];return}
+    items=cands().filter(p=>norm(p.name).includes(q)).sort((x,y)=>norm(x.name).indexOf(q)-norm(y.name).indexOf(q)).slice(0,7);a=auto&&items.length?0:-1;
+    box.innerHTML=(items.length&&head?`<div class="hd">${esc(head)}</div>`:'')+items.map((p,i)=>`<button type="button" role="option" data-i="${i}" class="${i===a?'on':''}">${avatar(p,32)}<span><b>${esc(p.name)}</b><small>${esc(lifespan(p)||'No dates')}</small></span></button>`).join('');
+    box.hidden=!items.length};
+  inp.addEventListener('input',render);inp.addEventListener('focus',render);
+  inp.addEventListener('keydown',e=>{if(box.hidden||!items.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();a=(a+(e.key==='ArrowDown'?1:-1)+items.length+(a<0&&e.key==='ArrowUp'?1:0))%items.length;mark()}
+    else if(e.key==='Enter'&&a>=0){e.preventDefault();box.hidden=true;pick(items[a])}
+    else if(e.key==='Escape'){box.hidden=true;e.stopPropagation()}});
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();box.hidden=true;pick(items[+b.dataset.i])}});
+  inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,150))}
+attachSug($('#q'),$('#qs'),()=>Object.values(st.people),p=>{$('#q').value='';select(p.id);centerOn(p.id);$('#q').blur()},{auto:true});
+
+/* ---------- editor ---------- */
+let ed=null,draft=null;const fName=$('#fName'),fBirth=$('#fBirth'),fDeath=$('#fDeath'),fDead=$('#fDead'),fNotes=$('#fNotes');
+const relWord={parent:'parent',partner:'partner',child:'child',sibling:'sibling'};
+function edCands(){if(!ed||ed.mode==='edit')return[];const all=Object.values(st.people);if(!ed.rel)return all;
+  const t=ed.t,T=st.people[t],anc=ancestors(t),des=descendants(t,IX),tu=T.parents&&st.unions[T.parents];
+  return all.filter(p=>{if(p.id===t)return false;
+    if(ed.rel==='partner')return!anc.has(p.id)&&!des.has(p.id)&&!(IX.byP[t]||[]).some(u=>st.unions[u].partners.includes(p.id));
+    if(ed.rel==='child')return!p.parents&&!anc.has(p.id);
+    if(ed.rel==='sibling')return!p.parents&&!anc.has(p.id)&&!des.has(p.id);
+    if(ed.rel==='parent')return!des.has(p.id)&&!(tu&&tu.partners.includes(p.id))})}
+attachSug(fName,$('#sug'),edCands,p=>{if(!ed.rel){hide('#ed');select(p.id);centerOn(p.id);toast(`${p.name} is already in your tree`);return}setLink(p.id)},{head:'Already in your tree — pick to link instead of adding a duplicate'});
+function setLink(id){ed.link=id;const box=$('#edLink');
+  if(id){const p=st.people[id],T=st.people[ed.t];box.innerHTML=`${avatar(p,48)}<div><b>${esc(p.name)}</b><p>Will be linked as ${esc(relWord[ed.rel])} of ${esc(T.name)} — no duplicate is created.</p></div><button type="button" class="btn" id="unlink">Add new instead</button>`;
+    box.hidden=false;hide('#edFields');fName.closest('.fld').hidden=true;$('#bSave').textContent='Link'}
+  else{box.hidden=true;show('#edFields');fName.closest('.fld').hidden=false;$('#bSave').textContent='Save'}}
+$('#edLink').addEventListener('click',e=>{if(e.target.id==='unlink'){setLink(null);fName.focus()}});
+function setGender(v){document.querySelectorAll('input[name=g]').forEach(r=>r.checked=r.value===v)}
+const syncDead=()=>{const has=!!fDeath.value.trim();if(has)fDead.checked=true;fDead.disabled=has};
+fDeath.addEventListener('input',syncDead);
+function renderPhoto(){$('#phPrev').innerHTML=draft?`<img src="${esc(draft)}" alt="Selected photo">`:'No photo';$('#bCrop').hidden=$('#bRm').hidden=!draft}
+function openEditor(o){if(sync.ro)return toast('You can view this tree but not change it');ed={...o,link:null};const p=o.mode==='edit'?st.people[o.id]:null;draft=p?.photo||null;
+  $('#edTitle').textContent=p?'Edit profile':o.rel?`Add a ${relWord[o.rel]} of ${st.people[o.t].name}`:'Add person';
+  fName.value=p?.name||'';setGender(p?.gender||'');fBirth.value=p?.birth||'';fDeath.value=p?.death||'';fDead.checked=!!(p&&isDead(p));fDead.disabled=false;syncDead();fNotes.value=p?.notes||'';
+  const ow=$('#otherWrap');ow.hidden=true;
+  if(o.rel==='child'){const us=(IX.byP[o.t]||[]).map(u=>st.unions[u]);
+    const opts=us.map(u=>{const ot=u.partners.filter(q=>q!==o.t).map(q=>st.people[q].name);return`<option value="${esc(u.id)}">${esc(ot.length?ot.join(' & '):'Not in the tree / unknown')}</option>`});
+    if(us.length&&!us.some(u=>u.partners.length===1))opts.push('<option value="">Not in the tree / unknown</option>');
+    if(us.length){$('#fOther').innerHTML=opts.join('');ow.hidden=false}}
+  $('#bDel').hidden=!p;setLink(null);renderPhoto();show('#ed');setTimeout(()=>fName.focus(),60)}
+function readForm(){const death=fDeath.value.trim();return{name:fName.value.trim(),gender:document.querySelector('input[name=g]:checked')?.value||'',birth:fBirth.value.trim(),death,dead:fDead.checked||!!death,notes:fNotes.value.trim(),photo:draft}}
+$('#edForm').addEventListener('submit',e=>{e.preventDefault();const snap=clone(st);
+  if(ed.mode==='edit'){const f=readForm();if(!f.name)return toast('Please enter a name');Object.assign(st.people[ed.id],f);hide('#ed');commit(snap);return}
+  let x=ed.link;if(!x){const f=readForm();if(!f.name){fName.focus();return toast('Please enter a name')}x=newId();st.people[x]={id:x,...f,parents:null}}
+  if(ed.rel){const err=applyRel(ed.rel,ed.t,x,$('#fOther').value);if(err){st=snap;return toast(err)}}
+  hide('#ed');sel=x;commit(snap,ed.rel?ed.t:null);ensureVisible(x)});
+$('#ed').addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='ed')hide('#ed')});
+$('#bDel').onclick=async()=>{const id=ed.id;hide('#ed');delAsk(id)};
+async function delAsk(id){const p=st.people[id];if(!p)return;if(!await ask(`Delete ${p.name}? Their links to parents, partners and children are removed too. You can undo this.`))return;
+  const snap=clone(st);deletePerson(id);sel=null;commit(snap)}
+function ask(msg,ok='Delete'){return new Promise(res=>{$('#cfMsg').textContent=msg;$('#cfOk').textContent=ok;show('#cf');$('#cfOk').focus();
+  const done=v=>{hide('#cf');$('#cfOk').onclick=$('#cfNo').onclick=null;res(v)};$('#cfOk').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false)})}
+
+/* ---------- photos: upload, drop, paste, camera, crop ---------- */
+const loadImg=src=>new Promise((res,rej)=>{const im=new Image;im.onload=()=>res(im);im.onerror=rej;im.src=src});
+async function cropFile(f){if(!f||!/^image\//.test(f.type))return toast('That file isn’t an image');try{const u=URL.createObjectURL(f);openCrop(await loadImg(u))}catch{toast('This image format can’t be opened — try a JPG or PNG')}}
+$('#bUp').onclick=()=>$('#fileUp').click();
+$('#fileUp').onchange=e=>{cropFile(e.target.files[0]);e.target.value=''};
+$('#fileCam').onchange=e=>{cropFile(e.target.files[0]);e.target.value=''};
+$('#bRm').onclick=()=>{draft=null;renderPhoto()};
+$('#bCrop').onclick=async()=>openCrop(await loadImg(draft));
+$('#bPaste').onclick=async()=>{try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(t=>t.startsWith('image/'));if(t)return cropFile(new File([await it.getType(t)],'paste',{type:t}))}toast('No image on the clipboard')}catch{toast('Press Ctrl+V (⌘V on Mac) to paste the image')}};
+document.addEventListener('paste',e=>{if(!$('#cr').hidden)return;const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(!f)return;
+  if(!$('#ed').hidden){if(ed.link)return;e.preventDefault();cropFile(f)}else if(sel){e.preventDefault();openEditor({mode:'edit',id:sel});cropFile(f)}});
+const drop=$('#drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,()=>drop.classList.remove('over')));
+drop.addEventListener('drop',e=>{e.preventDefault();cropFile(e.dataTransfer.files[0])});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+let dropCard=null;
+nodes.addEventListener('dragover',e=>{const c=e.target.closest('.card');if(dropCard&&dropCard!==c)dropCard.classList.remove('drop');dropCard=c;if(c){e.preventDefault();c.classList.add('drop')}});
+nodes.addEventListener('dragleave',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.classList.remove('drop')});
+nodes.addEventListener('drop',e=>{const c=e.target.closest('.card');if(!c||sync.ro)return;e.preventDefault();c.classList.remove('drop');const f=e.dataTransfer.files[0];if(!f)return;select(c.dataset.id);openEditor({mode:'edit',id:c.dataset.id});cropFile(f)});
+// camera
+let stream=null,facing='user';
+const stopCam=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;hide('#cam')};
+async function openCam(){if(!navigator.mediaDevices?.getUserMedia){toast('No camera access here — choose or snap a photo instead');return $('#fileCam').click()}
+  try{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280}},audio:false});$('#camV').srcObject=stream;show('#cam')}
+  catch{toast('Camera is blocked here — use Upload, or open the page directly in your browser');$('#fileCam').click()}}
+$('#bCam').onclick=openCam;$('#camX').onclick=stopCam;
+$('#camSw').onclick=()=>{facing=facing==='user'?'environment':'user';openCam()};
+$('#camShot').onclick=()=>{const v=$('#camV');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);stopCam();openCrop(c)};
+// cropper
+const crC=$('#crC'),cx=crC.getContext('2d');let cr=null;
+function openCrop(img){const C=Math.min(320,innerWidth-72),d=devicePixelRatio||1;crC.style.width=crC.style.height=C+'px';crC.width=crC.height=Math.round(C*d);
+  const base=Math.max(C/img.width,C/img.height);cr={img,C,d,base,z:1,ox:(C-img.width*base)/2,oy:(C-img.height*base)/2};$('#crZ').value=1;show('#cr');drawCrop()}
+const sc=()=>cr.base*cr.z;
+function drawCrop(){const{C,d,img}=cr,s=sc();cr.ox=Math.min(0,Math.max(C-img.width*s,cr.ox));cr.oy=Math.min(0,Math.max(C-img.height*s,cr.oy));
+  cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,C,C);cx.drawImage(img,cr.ox,cr.oy,img.width*s,img.height*s);
+  cx.fillStyle='rgba(8,14,10,.55)';cx.beginPath();cx.rect(0,0,C,C);cx.arc(C/2,C/2,C/2-6,0,Math.PI*2,true);cx.fill('evenodd');
+  cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(C/2,C/2,C/2-6,0,Math.PI*2);cx.stroke()}
+function setZ(z){const s0=sc(),c=cr.C/2,wx=(c-cr.ox)/s0,wy=(c-cr.oy)/s0;cr.z=Math.max(1,Math.min(5,z));const s=sc();cr.ox=c-wx*s;cr.oy=c-wy*s;$('#crZ').value=cr.z;drawCrop()}
+$('#crZ').oninput=e=>setZ(+e.target.value);
+crC.addEventListener('wheel',e=>{e.preventDefault();setZ(cr.z*Math.exp(-e.deltaY*.002))},{passive:false});
+let cd=null;crC.addEventListener('pointerdown',e=>{crC.setPointerCapture(e.pointerId);cd={x:e.clientX,y:e.clientY,ox:cr.ox,oy:cr.oy}});
+crC.addEventListener('pointermove',e=>{if(!cd)return;cr.ox=cd.ox+e.clientX-cd.x;cr.oy=cd.oy+e.clientY-cd.y;drawCrop()});
+crC.addEventListener('pointerup',()=>cd=null);crC.addEventListener('pointercancel',()=>cd=null);
+$('#crRot').onclick=()=>{const i=cr.img,c=document.createElement('canvas');c.width=i.height;c.height=i.width;const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(i,0,0);openCrop(c)};
+$('#crNo').onclick=$('#crX').onclick=()=>hide('#cr');
+$('#crOk').onclick=()=>{const s=sc(),o=document.createElement('canvas');o.width=o.height=360;const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,360,360);
+  g.drawImage(cr.img,-cr.ox/s,-cr.oy/s,cr.C/s,cr.C/s,0,0,360,360);draft=o.toDataURL('image/jpeg',.86);hide('#cr');renderPhoto()};
+
+/* ---------- themes & hover ---------- */
+const isFuture=()=>document.body.classList.contains('th-future');
+function setTheme(t){t=t==='future'?'future':'classic';document.body.classList.toggle('th-future',t==='future');
+  document.querySelectorAll('.theme button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===t)));try{localStorage.setItem('ft-theme',t)}catch{}setHover(null);fxSet(t==='future')}
+document.querySelectorAll('.theme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+function setHover(id){const nh=id&&isFuture()&&!sel&&st.people[id]?new Set([id,...ancestors(id),...descendants(id,IX),...partnersOf(id,IX)]):null;
+  if(id===hov&&!!nh===!!hhl)return;hov=id;hhl=nh;
+  for(const k in els)els[k].classList.toggle('rel',!!(hhl&&hhl.has(k)&&k!==hov));if(!fx.on)paint()}
+let hovRaf=0,hovEv=null;
+nodes.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||e.buttons)return;hovEv=e;if(hovRaf)return;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const ev=hovEv,c=ev.target.closest&&ev.target.closest('.card');if(!c)return;
+  if(c.dataset.id!==hov)setHover(c.dataset.id);if(!isFuture())return;
+  const r=c.querySelector('.ph').getBoundingClientRect(),x=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height));
+  c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%')})});
+nodes.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(!c||c.contains(e.relatedTarget))return;['--mx','--my'].forEach(v=>c.style.removeProperty(v));if(hov===c.dataset.id)setHover(null)});
+stage.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!isFuture())return;const R=stage.getBoundingClientRect(),x=e.clientX-R.left,y=e.clientY-R.top;stage.style.setProperty('--px',x+'px');stage.style.setProperty('--py',y+'px');
+  fx.mouse=e.buttons?null:{x:(x-view.x)/view.k,y:(y-view.y)/view.k}});
+stage.addEventListener('pointerleave',()=>{fx.mouse=null});
+function setGrid(on){document.body.classList.toggle('no-grid',!on);$('#zGrid').setAttribute('aria-pressed',String(on));try{localStorage.setItem('ft-grid',on?'on':'off')}catch{}}
+$('#zGrid').onclick=()=>setGrid(document.body.classList.contains('no-grid'));
+setGrid(!document.body.classList.contains('no-grid'));
+setTheme((()=>{try{return localStorage.getItem('ft-theme')}catch{return null}})());
+
+/* ---------- canvas interaction ---------- */
+const ptrs=new Map;let drag=null,pinch=null,lastTap={id:null,t:0};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ui'))return;cancelAnimationFrame(vt);stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,target:e.target};
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()],R=stage.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y),v:{...view},cx:(a.x+b.x)/2-R.left,cy:(a.y+b.y)/2-R.top};drag=null}});
+stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()],k=Math.max(.12,Math.min(2.5,pinch.v.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d));view={k,x:pinch.cx-(pinch.cx-pinch.v.x)*k/pinch.v.k,y:pinch.cy-(pinch.cy-pinch.v.y)*k/pinch.v.k};applyView()}
+  else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}}});
+const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+  if(drag&&!drag.moved&&e.type==='pointerup')tap(drag.target);if(!ptrs.size)drag=null};
+stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+function tap(t){const c=t.closest&&t.closest('.card');if(!c){if(sel)select(null);return}const id=c.dataset.id,now=Date.now();
+  if(lastTap.id===id&&now-lastTap.t<380&&sel===id){openEditor({mode:'edit',id});lastTap={id:null,t:0};return}lastTap={id,t:now};if(sel!==id)select(id)}
+nodes.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=c.dataset.id;sel===id?openEditor({mode:'edit',id}):select(id)});
+stage.addEventListener('wheel',e=>{if(e.target.closest('.ui'))return;e.preventDefault();const R=stage.getBoundingClientRect();zoomAt(e.clientX-R.left,e.clientY-R.top,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)))},{passive:false});
+const zc=f=>{const R=stage.getBoundingClientRect();zoomAt(R.width/2,R.height/2,f)};
+$('#zIn').onclick=()=>zc(1.25);$('#zOut').onclick=()=>zc(.8);$('#zFit').onclick=()=>fitView();
+$('#selbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;
+  if(b.dataset.rel)openEditor({mode:'add',rel:b.dataset.rel,t:sel});else if(b.dataset.act==='edit')openEditor({mode:'edit',id:sel});else if(b.dataset.act==='del')delAsk(sel)});
+$('#bAdd').onclick=$('#bFirst').onclick=()=>openEditor({mode:'add'});
+$('#bUndo').onclick=undo;$('#bRedo').onclick=redo;
+$('#bClear').onclick=()=>{const snap=clone(st);st={people:{},unions:{},sample:false,title:'Our family'};sel=null;commit(snap);toast('Sample cleared — Undo brings it back');openEditor({mode:'add'})};
+const ttl=$('#ttl');ttl.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ttl.blur()}});
+ttl.addEventListener('blur',()=>{st.title=ttl.textContent.trim().slice(0,80)||'Our family';ttl.textContent=st.title;save()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){for(const s of['#cf','#cam','#cr','#ed','#gh'])if(!$(s).hidden){s==='#cam'?stopCam():s==='#cf'?$('#cfNo').click():hide(s);return}if(sel)select(null);return}
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}
+  else if((e.key==='Delete'||e.key==='Backspace')&&sel&&!sync.ro&&$('#ed').hidden)delAsk(sel)});
+document.addEventListener('click',e=>{const m=$('.menu');if(m.open&&!m.contains(e.target))m.open=false});
+
+/* ---------- backup ---------- */
+const json=()=>JSON.stringify({app:'family-tree',version:1,...st});
+$('#mExp').onclick=()=>{$('.menu').open=false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));a.download='family.json';document.body.append(a);a.click();a.remove();toast('Downloading family.json — if nothing appears, use “Copy backup”')}catch{toast('Download blocked here — use “Copy backup”')}};
+$('#mCopy').onclick=async()=>{$('.menu').open=false;try{await navigator.clipboard.writeText(json());toast('Backup copied — paste it into a file named family.json')}catch{toast('Copy was blocked by the browser')}};
+$('#mImp').onclick=()=>{$('.menu').open=false;$('#fileImp').click()};
+$('#fileImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=sanitize(JSON.parse(await f.text()));const snap=clone(st);st=d;st.sample=false;sel=null;cur={};commit(snap);fitView(false);toast(`Imported ${Object.keys(st.people).length} people`)}catch{toast('That file isn’t a family tree backup')}};
+$('#mPrint').onclick=()=>{$('.menu').open=false;fitView(false);setTimeout(()=>{try{window.print()}catch{toast('Printing isn’t available here')}},60)};
+$('#mReset').onclick=async()=>{$('.menu').open=false;if(!await ask('Remove everyone from the tree? You can still undo right after.','Start over'))return;const snap=clone(st);st={people:{},unions:{},sample:false,title:'Our family'};sel=null;commit(snap)};
+
+/* ---------- start ---------- */
+function sample(){const P={},U={};const add=(k,name,gender,birth,death,dead)=>P[k]={id:k,name,gender,birth:birth||'',death:death||'',dead:!!(dead||death),notes:'',photo:null,parents:null};
+  add('a','Walter Hale','male','1891','1962');add('b','Ada Hale','female','1895','1970');add('c','Arthur Hale','male','1920','1990');add('d','Margaret Hale','female','1924','2001');
+  add('e','Lucy Brennan','female','1923','',true);add('f','Peter Brennan','male','1919','1980');add('g','Thomas Hale','male','1948');add('h','Eleanor Hale','female','1950','',false);
+  add('i','Paula Hale','female','1952');add('j','Sophie Ward','female','1975');add('k','Luke Hale','male','1978');add('l','James Ward','male','1974');add('m','Mia Ward','female','2005');
+  P.h.notes='Born Eleanor Brennan — Thomas’s first cousin.';
+  const un=(k,ps,kids)=>{U[k]={id:k,partners:ps};kids.forEach(c=>P[c].parents=k)};
+  un('u1',['a','b'],['c','e']);un('u2',['c','d'],['g','i']);un('u3',['e','f'],['h']);un('u4',['g','h'],['j','k']);un('u5',['j','l'],['m']);
+  return{people:P,unions:U,sample:true,title:'The Hale family'}}
+(async()=>{let d=null,rec=null;
+  try{rec=await idbGet()}catch{}
+  if(rec){try{if(rec.v===2){d=sanitize(rec.st);sync.base=rec.base&&typeof rec.base==='object'?rec.base:{};sync.bid=rec.bid||null}else d=sanitize(rec)}catch{d=null}}
+  if(!d&&!inClaude){try{const r=await fetch('family.json',{cache:'no-store'});if(r.ok){d=sanitize(await r.json());d.sample=false}}catch{}}
+  st=d||sample();relayout();cur=JSON.parse(JSON.stringify(pos));paint();fitView(false);updUndo();
+  if(inClaude){setSync('busy','Connecting…');let cdb=null;try{cdb=await Promise.race([window.claude.use('db'),sleep(25000).then(()=>null)])}catch{}
+    if(!cdb)return setSync('off','Saved in this browser');
+    try{const u=await window.claude.use('user');if(u&&typeof u.can==='function'&&await u.can('data.write')===false){sync.ro=true;document.body.classList.add('ro')}}catch{}
+    startBackend(dbBackend(cdb),'claude')}
+  else{const c=ghCfg();if(c&&c.token){setSync('busy','Connecting…');startGh(c)}else setSync('off','This device only · Set up sync')}
+})();
+}
+</script>
+</body>
+</html>
