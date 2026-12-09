@@ -19,7 +19,7 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .btn{min-height:42px;padding:0 14px;border-radius:11px;border:1px solid var(--line);background:var(--paper);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:var(--leaf)}.btn:disabled{opacity:.4;cursor:default}
 .pri{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#0b1510)}
@@ -109,7 +109,7 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 <div class="banner ui" id="banner" hidden><span><b>Sample family.</b> Thomas and Eleanor are first cousins who married — both family lines connect to them.</span><button class="btn" id="bClear">Clear sample &amp; start mine</button></div>
 
 <style>
-#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background-color:var(--bg);--dotc:color-mix(in srgb,var(--line) 45%,transparent);background-image:radial-gradient(var(--dotc) 1px,transparent 1.4px);background-size:max(11px,calc(22px*var(--gk,1))) max(11px,calc(22px*var(--gk,1)));background-position:var(--gx,0) var(--gy,0)}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background-color:var(--bg);--dotc:color-mix(in srgb,var(--line) 45%,transparent);background-image:radial-gradient(var(--dotc) 1px,transparent 1.4px);background-size:max(11px,calc(22px*var(--gk,1))) max(11px,calc(22px*var(--gk,1)));background-position:var(--gx,0) var(--gy,0)}
 #stage:active{cursor:grabbing}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #links{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
@@ -146,10 +146,12 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 .zoom .btn{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:var(--sh)}
 #selbar{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:16px;box-shadow:var(--sh);padding:8px;max-width:calc(100% - 84px);z-index:3;animation:rise .25s ease-out}
 @keyframes rise{from{opacity:0;translate:-50% 12px}}
-#sbWho{display:flex;gap:8px;align-items:center;padding-left:4px;flex:none;max-width:180px}
+#sbWho{display:flex;gap:8px;align-items:center;padding-left:4px;flex:none;max-width:260px}
 #sbWho span{display:grid;line-height:1.2;overflow:hidden}#sbWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbWho small{color:var(--mut)}
-.sb-acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.sb-acts .btn{min-height:40px;padding:0 12px;font-size:14px}
+.sb-acts{display:flex;flex-wrap:wrap;gap:6px}
+.sb-acts .btn{flex:none;min-height:40px;padding:0 12px;font-size:14px}
+@media(min-width:641px){#selbar{width:max-content;max-width:calc(100% - 84px)}.sb-acts{justify-content:flex-end}}
+@media(min-width:641px) and (max-width:900px){#selbar{flex-direction:column;align-items:stretch}.sb-acts{justify-content:flex-start}}
 @media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(4,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:600 12px Fraunces,Georgia,serif;color:#fff}
 @media print{.ui,.zoom,#selbar{display:none!important}body{height:auto;overflow:visible}#stage{background:none}}
@@ -240,6 +242,8 @@ body.no-grid #stage{--dotc:transparent;--gl:transparent}
 #zGrid[aria-pressed=false]{opacity:.55}
 </style>
 <style>
+#pf .me,#pf .notes{-webkit-user-select:text;user-select:text}
+#stage img,#stage svg{-webkit-user-drag:none;user-drag:none}
 #pf{position:absolute;top:12px;right:12px;bottom:12px;width:min(410px,calc(100% - 24px));z-index:6;background:var(--paper);border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:20px;box-shadow:var(--sh);overflow:auto;overscroll-behavior:contain;animation:pfin .25s ease-out;touch-action:pan-y}
 @keyframes pfin{from{opacity:0;translate:24px 0}}
 .pf-top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 0 18px;background:var(--paper)}
@@ -573,7 +577,7 @@ function relayout(origin){layout();computeHL();renderCards();animateTo(origin);u
 function select(id){sel=id;if(id){hov=null;hhl=null}computeHL();renderCards();paint();updSel()}
 function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p||!!pfId;document.body.classList.toggle('has-sel',!!p);if(!p)return;requestAnimationFrame(()=>{const h=$('#selbar').offsetHeight;if(h)document.body.style.setProperty('--sbh',(h+20)+'px')});
   $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(fullName(p,3))}</b><small>${esc(lifespan(p))}</small></span>`;
-  const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2)}
+  const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2);$('#selbar [data-rel=partner]').textContent='+ '+rel(p.gender,'Wife','Husband','Partner')}
 
 /* ---------- view ---------- */
 const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.k})`;stage.style.setProperty('--gx',view.x+'px');stage.style.setProperty('--gy',view.y+'px');stage.style.setProperty('--gk',view.k)};
@@ -920,7 +924,7 @@ setTheme((()=>{try{return localStorage.getItem('ft-theme')}catch{return null}})(
 
 /* ---------- canvas interaction ---------- */
 const ptrs=new Map;let drag=null,pinch=null,lastTap={id:null,t:0};
-stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ui'))return;cancelAnimationFrame(vt);stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('.ui'))return;if(e.button>0)return;e.preventDefault();try{getSelection().removeAllRanges()}catch{}if(document.activeElement&&document.activeElement.blur&&document.activeElement!==document.body)document.activeElement.blur();cancelAnimationFrame(vt);stage.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===1)drag={sx:e.clientX,sy:e.clientY,vx:view.x,vy:view.y,moved:false,target:e.target};
   else if(ptrs.size===2){const[a,b]=[...ptrs.values()],R=stage.getBoundingClientRect();pinch={d:Math.hypot(a.x-b.x,a.y-b.y),v:{...view},cx:(a.x+b.x)/2-R.left,cy:(a.y+b.y)/2-R.top};drag=null}});
 stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -928,7 +932,10 @@ stage.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.s
   else if(drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;if(drag.moved){view.x=drag.vx+dx;view.y=drag.vy+dy;applyView()}}});
 const endPtr=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
   if(drag&&!drag.moved&&e.type==='pointerup')tap(drag.target);if(!ptrs.size)drag=null};
-stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);
+stage.addEventListener('pointerup',endPtr);stage.addEventListener('pointercancel',endPtr);stage.addEventListener('lostpointercapture',e=>{if(ptrs.has(e.pointerId))endPtr(e)});
+stage.addEventListener('selectstart',e=>{if(!e.target.closest||!e.target.closest('#pf'))e.preventDefault()});
+stage.addEventListener('dragstart',e=>e.preventDefault());
+$('.zoom').addEventListener('pointerdown',e=>e.preventDefault());
 function tap(t){const c=t.closest&&t.closest('.card');if(!c){if(sel)select(null);return}const id=c.dataset.id,now=Date.now();
   if(sel===id){openProfile(id);lastTap={id:null,t:0};return}lastTap={id,t:now};select(id);if(pfId)openProfile(id)}
 nodes.addEventListener('keydown',e=>{const c=e.target.closest('.card');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=c.dataset.id;sel===id?openProfile(id):select(id)});
