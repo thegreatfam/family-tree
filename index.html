@@ -61,8 +61,26 @@ button{cursor:pointer}
 #sync i{width:8px;height:8px;border-radius:50%;background:var(--n);flex:none}
 #sync[data-s=ok] i{background:var(--leaf)}#sync[data-s=busy] i{background:#d69e2e;animation:pulse 1s infinite}#sync[data-s=warn] i{background:#e0662f}
 @keyframes pulse{50%{opacity:.3}}
+body:not(.cf) #mShare,body.cf #mReset{display:none!important}
 body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{display:none!important}
-@media(max-width:640px){#sync{order:4;max-width:none}.find{order:3;width:100%;flex:1 1 100%}.brand h1{font-size:19px}}
+#bAdd .lg{display:inline}.mtheme{display:none}
+@media(max-width:640px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand brand sync more" "find undo redo add";gap:8px;padding:10px 12px}
+  .th-future .top{margin:8px 8px 0;padding:10px}
+  .tools{display:contents}
+  .brand{grid-area:brand;margin:0;min-width:0}.brand>div{min-width:0}
+  .brand h1{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.th-future .brand h1{font-size:15px;letter-spacing:.04em}
+  .brand p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tools>.theme{display:none}
+  #sync{grid-area:sync;width:42px;min-height:42px;padding:0;justify-content:center;max-width:none}#sync span{display:none}#sync i{width:11px;height:11px}
+  .menu{grid-area:more}.menu summary{padding:0 12px}
+  .find{grid-area:find;width:auto}
+  #bUndo{grid-area:undo}#bRedo{grid-area:redo}
+  #bAdd{grid-area:add;padding:0 14px}#bAdd .lg{display:none}
+  .menu>div{width:min(270px,calc(100vw - 24px))}
+  .mtheme{display:flex;margin:4px 6px 8px;justify-content:stretch}.mtheme button{flex:1;justify-content:center}.mtheme span{display:inline!important}
+  .banner{font-size:13px;padding:8px 12px;gap:8px}.th-future .banner{margin:8px 8px 0}
+}
 </style>
 <header class="top ui">
   <div class="brand">
@@ -73,10 +91,12 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
   <div class="tools">
     <div class="theme" role="group" aria-label="Theme"><button type="button" data-th="classic" title="Classic theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 19c8 0 14-6 14-14C11 5 5 11 5 19Zm0 0 7-7"/></svg><span>Classic</span></button><button type="button" data-th="future" title="Future theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><span>Future</span></button></div>
     <button class="btn" id="sync" data-s="off" type="button"><i></i><span id="syncT">Saved on this device</span></button>
-    <button class="btn pri" id="bAdd">+ Add person</button>
+    <button class="btn pri" id="bAdd" aria-label="Add person">+ Add<span class="lg">&nbsp;person</span></button>
     <button class="btn ic" id="bUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="btn ic" id="bRedo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
     <details class="menu"><summary class="btn">More</summary><div>
+      <div class="theme mtheme" role="group" aria-label="Theme"><button type="button" data-th="classic"><span>Classic</span></button><button type="button" data-th="future"><span>Future</span></button></div>
+      <button id="mShare">Copy family link</button>
       <button id="mExp">Download a copy (.json)</button>
       <button id="mCopy">Copy data to clipboard</button>
       <button id="mImp">Import a copy…</button>
@@ -119,7 +139,8 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 #empty{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 #empty>div{pointer-events:auto;background:var(--paper);border-radius:20px;box-shadow:var(--sh);padding:28px;text-align:center;max-width:340px}
 #empty h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 6px}#empty p{color:var(--mut);margin:0 0 16px}
-.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:3}
+.zoom{position:absolute;right:14px;bottom:14px;display:grid;gap:6px;z-index:3;transition:bottom .25s}
+@media(max-width:640px){.zoom{right:10px;bottom:12px;gap:8px}.zoom .btn{width:42px;min-height:42px}#zIn,#zOut{display:none}body.has-sel .zoom{bottom:var(--sbh,190px)}}
 .zoom .btn{width:44px;padding:0;justify-content:center;font-size:20px;box-shadow:var(--sh)}
 #selbar{position:absolute;left:50%;bottom:14px;translate:-50% 0;display:flex;gap:10px;align-items:center;background:var(--paper);border-radius:16px;box-shadow:var(--sh);padding:8px;max-width:calc(100% - 84px);z-index:3;animation:rise .25s ease-out}
 @keyframes rise{from{opacity:0;translate:-50% 12px}}
@@ -127,7 +148,7 @@ body.ro #bAdd,body.ro .sb-acts,body.ro #bClear,body.ro #mImp,body.ro #mReset{dis
 #sbWho span{display:grid;line-height:1.2;overflow:hidden}#sbWho b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbWho small{color:var(--mut)}
 .sb-acts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .sb-acts .btn{min-height:40px;padding:0 12px;font-size:14px}
-@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}.zoom{bottom:150px;right:8px}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
+@media(max-width:640px){#selbar{left:8px;right:8px;translate:none;max-width:none;bottom:8px;flex-direction:column;align-items:stretch}@keyframes rise{from{opacity:0}}#sbWho{max-width:none}.sb-acts{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.sb-acts .btn{justify-content:center;padding:0 6px}}
 .av{border-radius:50%;object-fit:cover;flex:none;display:inline-grid;place-items:center;font:600 12px Fraunces,Georgia,serif;color:#fff}
 @media print{.ui,.zoom,#selbar{display:none!important}body{height:auto;overflow:visible}#stage{background:none}}
 </style>
@@ -153,6 +174,7 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 .th-future .menu>div,.th-future .sug,.th-future #selbar,.th-future .zoom .btn{background:rgb(10 15 38/.82);backdrop-filter:blur(16px);border:1px solid var(--line)}
 .th-future #selbar{border-radius:20px;box-shadow:0 0 40px -10px rgb(54 224 255/.45),var(--sh)}
 .th-future .zoom .btn{border-radius:50%}
+.th-future .menu>div,.th-future .sug{background:rgb(9 13 34/.98)}
 .th-future .ov{background:rgb(2 4 14/.62);backdrop-filter:blur(3px)}
 .th-future .sheet{position:relative;background:rgb(9 14 36/.94);border:1px solid var(--line);border-radius:22px;box-shadow:0 0 60px -20px rgb(54 224 255/.5),var(--sh)}
 .th-future .sheet::before,.th-future .sheet::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--leaf);pointer-events:none}
@@ -190,6 +212,7 @@ body.th-future{color-scheme:dark;--bg:#04060f;--paper:rgb(12 18 42/.86);--ink:#e
 .th-future .card.rel .ph{box-shadow:0 0 52px -2px color-mix(in srgb,var(--gc) 90%,transparent)}
 .th-future .card.rel .nm{color:#fff}
 .th-future .card.sel{z-index:2}
+.th-future .card.sel .ci,.th-future .card.rel .ci,.th-future .card:hover .ci{box-shadow:none;border:0;background:none}
 .th-future .card.sel .ph{box-shadow:0 0 0 2px rgb(255 255 255/.5),0 0 70px 4px rgb(54 224 255/.7)}
 .th-future .card.sel .ph::after{inset:-4px;border:2px solid var(--leaf);animation:ripple 1.8s ease-out infinite}
 .th-future .card.dim{opacity:.22}
@@ -318,6 +341,13 @@ body.no-grid #stage{--dotc:transparent;--gl:transparent}
   <div class="two"><div class="fld"><label for="ghT">Token</label><input id="ghT" type="password" autocomplete="off" placeholder="github_pat_…"></div><div class="fld"><label for="ghB">Branch</label><input id="ghB" autocomplete="off" value="main"></div></div>
   <p style="margin:0 0 12px;color:var(--mut);font-size:13px">The token is kept in this browser only and is never put in the tree data. Don’t use this on a shared computer.</p>
   <footer><button type="button" class="btn danger" id="ghOff" hidden>Disconnect</button><span></span><button type="button" class="btn" data-close>Cancel</button><button type="submit" class="btn pri">Connect</button></footer>
+</form></div>
+
+<div class="ov ui" id="lock" hidden><form class="sheet sm" id="lockForm">
+  <header><h2>This family tree is private</h2></header>
+  <p style="margin:0 0 14px">Open it with the family link a relative sent you, or paste that link here.</p>
+  <div class="fld"><label for="lockIn">Family link</label><input id="lockIn" autocomplete="off" spellcheck="false" placeholder="https://…#k=…"></div>
+  <footer><span></span><button type="submit" class="btn pri">Open tree</button></footer>
 </form></div>
 
 <div class="ov ui" id="cf" hidden><div class="sheet sm">
@@ -479,7 +509,7 @@ function computeHL(){if(!sel||!st.people[sel]){sel=null;hl=null;return}hl=new Se
 function relayout(origin){layout();computeHL();renderCards();animateTo(origin);updSel();
   $('#empty').hidden=!!Object.keys(st.people).length;$('#banner').hidden=!st.sample;$('#ttl').textContent=st.title||'Our family'}
 function select(id){sel=id;if(id){hov=null;hhl=null}computeHL();renderCards();paint();updSel()}
-function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;if(!p)return;
+function updSel(){const p=sel&&st.people[sel];$('#selbar').hidden=!p;document.body.classList.toggle('has-sel',!!p);if(!p)return;requestAnimationFrame(()=>{const h=$('#selbar').offsetHeight;if(h)document.body.style.setProperty('--sbh',(h+20)+'px')});
   $('#sbWho').innerHTML=avatar(p,36)+`<span><b>${esc(p.name)}</b><small>${esc(lifespan(p))}</small></span>`;
   const u=p.parents&&st.unions[p.parents];$('#selbar [data-rel=parent]').disabled=!!(u&&u.partners.length>=2)}
 
@@ -488,7 +518,7 @@ const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) s
 let vt;function tween(to){cancelAnimationFrame(vt);const fr={...view},t0=performance.now(),D=RM?1:420;
   const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);view={x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e,k:fr.k+(to.k-fr.k)*e};applyView();if(k<1)vt=requestAnimationFrame(f)};vt=requestAnimationFrame(f)}
 function fitView(anim=true){const v=Object.values(pos);if(!v.length)return;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of v){a=Math.min(a,p.x-W/2);b=Math.min(b,p.y);c=Math.max(c,p.x+W/2);d=Math.max(d,p.y+H)}
-  const R=stage.getBoundingClientRect(),pb=innerWidth<640?150:80,k=Math.max(.15,Math.min(1.1,(R.width-48)/(c-a),(R.height-40-pb)/(d-b)));
+  const R=stage.getBoundingClientRect(),pb=innerWidth<640?20:80,k=Math.max(innerWidth<640?.5:.15,Math.min(1.1,(R.width-48)/(c-a),(R.height-40-pb)/(d-b)));
   const to={k,x:(R.width-(c-a)*k)/2-a*k,y:Math.max(20,(R.height-pb-(d-b)*k)/2)-b*k};anim?tween(to):(view=to,applyView())}
 function centerOn(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),k=Math.max(view.k,.75);tween({k,x:R.width/2-p.x*k,y:R.height/2-60-(p.y+H/2)*k})}
 function ensureVisible(id){const p=pos[id];if(!p)return;const R=stage.getBoundingClientRect(),sx=view.x+p.x*view.k,sy=view.y+p.y*view.k;
@@ -498,7 +528,7 @@ function zoomAt(px,py,f){const k=Math.max(.12,Math.min(2.5,view.k*f));view={k,x:
 /* ---------- local cache ---------- */
 let dbp;const idb=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('family-tree',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
 async function idbGet(){const d=await idb();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get('tree');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
-let svT;function saveLocal(){clearTimeout(svT);svT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:2,st,base:sync.base,bid:sync.bid},'tree');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){if(!sync.be)setSync('warn','Not saving — browser storage is blocked')}},200)}
+let svT;function saveLocal(){clearTimeout(svT);svT=setTimeout(async()=>{try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put({v:2,st,base:sync.base,bid:sync.bid,cursor:sync.cursor||0},'tree');t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){if(!sync.be)setSync('warn','Not saving — browser storage is blocked')}},200)}
 function save(){saveLocal();schedulePush()}
 function sanitize(d){if(!d||typeof d!=='object'||!d.people||typeof d.people!=='object')throw new Error('bad');const P={},U={};
   for(const[k,v]of Object.entries(d.people)){if(!v||typeof v!=='object')continue;P[k]={id:k,name:String(v.name||'').slice(0,200),gender:['male','female','other'].includes(v.gender)?v.gender:'',birth:String(v.birth||'').slice(0,40),death:String(v.death||'').slice(0,40),dead:!!(v.dead||v.death),notes:String(v.notes||'').slice(0,4000),photo:typeof v.photo==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v.photo)?v.photo:null,parents:v.parents?String(v.parents):null}}
@@ -525,10 +555,10 @@ const same=(a,b)=>{const ka=Object.keys(a);return ka.length===Object.keys(b).len
 const diffK=(M,R)=>[...new Set([...Object.keys(M),...Object.keys(R)])].filter(k=>M[k]!==R[k]);
 const hasPeople=M=>Object.keys(M).some(k=>k[0]==='p');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const sync={be:null,bid:null,base:{},remote:null,busy:false,again:false,ro:false};
+const sync={be:null,bid:null,base:{},remote:null,busy:false,again:false,ro:false,cursor:0,key:null};
 function setSync(s,t){const b=$('#sync');b.dataset.s=s;$('#syncT').textContent=t;b.title=t}
 let pT,rT;
-function schedulePush(){if(!sync.be||sync.ro)return;setSync('busy','Saving…');clearTimeout(pT);pT=setTimeout(syncNow,sync.be.kind==='db'?600:2000)}
+function schedulePush(){if(!sync.be||sync.ro)return;setSync('busy','Saving…');clearTimeout(pT);pT=setTimeout(syncNow,sync.be.kind==='gh'?2000:700)}
 function applyRemote(M){st=fromDocs(M);st.sample=false;if(sel&&!st.people[sel])sel=null;relayout()}
 async function syncNow(){const be=sync.be;if(!be)return;if(sync.busy){sync.again=true;return}sync.busy=true;clearTimeout(rT);
   try{let n=0;do{sync.again=false;
@@ -537,20 +567,21 @@ async function syncNow(){const be=sync.be;if(!be)return;if(sync.busy){sync.again
       const M=sync.ro?{...R}:gc(merge(L,R,sync.base));
       const keys=diffK(M,R);
       if(keys.length){setSync('busy','Saving…');try{await be.push(M,R,keys)}catch(e){if(e&&e.conflict&&n++<4){sync.again=true;continue}throw e}}
-      sync.base=M;
+      sync.base=M;if(be.cur)sync.cursor=be.cur();
       const now=st.sample?L:toDocs(st);
       if(!same(now,L))sync.again=true;
       else if(!same(L,M)&&!(st.sample&&!hasPeople(M)))applyRemote(M);
     }while(sync.again);
-    if(sync.be===be)setSync(sync.ro?'ro':'ok',sync.ro?'View only':be.kind==='db'?'Saved · on all your devices':'Synced to GitHub');saveLocal()}
+    if(sync.be===be)setSync(sync.ro?'ro':'ok',sync.ro?'View only':be.kind==='db'?'Saved · on all your devices':be.kind==='cf'?'Saved · shared with family':'Synced to GitHub');saveLocal()}
   catch(e){console.warn(e);const c=e&&e.code;
     if(c==='invalid_argument'){sync.ro=true;document.body.classList.add('ro');setSync('ro','View only')}
     else if(c==='quota_exceeded')setSync('warn','Cloud storage is full — saved on this device');
+    else if(e&&e.locked){setSync('warn','Family link needed');show('#lock')}
     else if(e&&(e.status===401||e.status===403))setSync('warn','GitHub refused the token — click to reconnect');
     else{setSync('warn','Offline — saved on this device, retrying');rT=setTimeout(syncNow,30000)}
     saveLocal()}
   finally{sync.busy=false}}
-function startBackend(be,id){if(sync.bid!==id){sync.base={};sync.bid=id}sync.be=be;sync.remote=null;if(be.kind==='gh')syncNow()}
+function startBackend(be,id){if(sync.bid!==id){sync.base={};sync.bid=id;sync.cursor=0}sync.be=be;sync.remote=null;if(be.kind!=='db')syncNow()}
 // Claude account storage (when the page is opened in Claude)
 function dbBackend(db){const col=db.collection('tree');
   const be={kind:'db',async push(M,R,keys){for(const k of keys){const ref=col.doc(k);for(let t=0;;t++){try{M[k]===undefined?await ref.delete():await ref.set(JSON.parse(M[k]));break}catch(e){if(e&&e.code==='unavailable'&&t<1){await sleep(400+Math.random()*800);continue}throw e}}}}};
@@ -578,12 +609,34 @@ function ghBackend(cfg){const api=`https://api.github.com/repos/${cfg.owner}/${c
         try{await put(`photos/${k.slice(2)}.${m[1]}`,m[2],null,'Add photo')}catch(e){if(e.status!==422)throw e}}
       const docs={},photos={};for(const k in M){const o=JSON.parse(M[k]);if(k[0]==='f')photos[k.slice(2)]=(/^data:image\/(\w+)/.exec(o.d)||[])[1]||'jpeg';else docs[k]=o}
       const r=await put(file,b64e(JSON.stringify({format:'family-tree',version:2,saved:new Date().toISOString(),docs,photos})),sha,'Update family tree',true);sha=r.content.sha}}}
+// Cloudflare Pages + D1 (shared family tree, opened with the family link)
+function cfBackend(key){const H={'content-type':'application/json'};if(key)H['x-family-key']=key;let cursor=null,cache=null;
+  const err=async r=>{const e=new Error('server '+r.status);e.status=r.status;if(r.status===401)e.locked=true;try{e.message=(await r.json()).error||e.message}catch{}return e};
+  return{kind:'cf',cur:()=>cursor||0,
+    async pull(){if(cursor===null){cursor=sync.cursor||0;cache=cursor?{...sync.base}:{}}
+      for(let i=0;i<500;i++){const r=await fetch('/api/tree?since='+cursor,{headers:H,cache:'no-store'});if(!r.ok)throw await err(r);const j=await r.json();
+        for(const[k,v]of j.docs||[]){if(!KEYRE.test(k))continue;if(v==null)delete cache[k];else try{const o=JSON.parse(v);if(o&&typeof o==='object')cache[k]=sstr(o)}catch{}}
+        cursor=j.seq||cursor;if(!j.more)break}
+      return{...cache}},
+    async push(M,R,keys){let set={},del=[],size=0,n=0;
+      const send=async()=>{if(!n)return;const r=await fetch('/api/tree',{method:'POST',headers:H,body:JSON.stringify({set,del})});if(!r.ok)throw await err(r);set={};del=[];size=0;n=0};
+      for(const k of keys){if(M[k]===undefined)del.push(k);else{set[k]=M[k];size+=M[k].length}n++;if(n>=60||size>4e6)await send()}
+      await send();for(const k of keys){if(M[k]===undefined)delete cache[k];else cache[k]=M[k]}}}}
+async function cfProbe(key){try{const r=await fetch('/api/ping',{headers:key?{'x-family-key':key}:{},cache:'no-store'});
+    if(!(r.headers.get('content-type')||'').includes('json'))return null;const j=await r.json();
+    if(r.status===401)return'locked';if(r.ok&&j.ok)return'ok';if(j.error)toast(j.error);return null}catch{return null}}
+const familyLink=()=>location.origin+location.pathname+(sync.key?'#k='+sync.key:'');
+$('#mShare').onclick=async()=>{$('.menu').open=false;try{await navigator.clipboard.writeText(familyLink());toast('Family link copied — send it to your relatives')}catch{toast(familyLink())}};
+$('#lockForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#lockIn').value.trim(),m=/[#&]k=([\w-]{6,200})/.exec(v)||/^([\w-]{6,200})$/.exec(v);
+  if(!m)return toast('That doesn’t look like a family link');try{localStorage.setItem('ft-key',m[1])}catch{}location.reload()});
+setInterval(()=>{if(!document.hidden&&sync.be&&sync.be.kind==='cf'&&!sync.busy)syncNow()},8000);
 function ghCfg(){try{return JSON.parse(localStorage.getItem('ft-github')||'null')}catch{return null}}
 function startGh(cfg){startBackend(ghBackend(cfg),`gh:${cfg.owner}/${cfg.repo}@${cfg.branch}`)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sync.be&&sync.be.kind==='gh')syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sync.be&&sync.be.kind!=='db')syncNow()});
 setInterval(()=>{if(!document.hidden&&sync.be&&sync.be.kind==='gh'&&!sync.busy)syncNow()},60000);
 const inClaude=!!(window.claude&&typeof window.claude.use==='function');
-$('#sync').onclick=()=>{if(sync.be&&sync.be.kind==='db')return toast(sync.ro?'You can view this tree but not change it':'Every change saves to your Claude account by itself and appears wherever you open this page');
+$('#sync').onclick=()=>{if(sync.be&&sync.be.kind==='cf')return toast('Everyone with the family link sees and edits this same tree — changes save by themselves. Share it from More → Copy family link');
+  if(sync.be&&sync.be.kind==='db')return toast(sync.ro?'You can view this tree but not change it':'Every change saves to your Claude account by itself and appears wherever you open this page');
   if(inClaude)return toast('Saved in this browser — sign in to Claude to save to your account');
   const c=ghCfg()||{};const h=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
   $('#ghO').value=c.owner||h;$('#ghR').value=c.repo||'';$('#ghB').value=c.branch||'main';$('#ghT').value=c.token||'';$('#ghOff').hidden=!c.token;show('#gh')};
@@ -791,7 +844,7 @@ const json=()=>JSON.stringify({app:'family-tree',version:1,...st});
 $('#mExp').onclick=()=>{$('.menu').open=false;try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));a.download='family.json';document.body.append(a);a.click();a.remove();toast('Downloading family.json — if nothing appears, use “Copy backup”')}catch{toast('Download blocked here — use “Copy backup”')}};
 $('#mCopy').onclick=async()=>{$('.menu').open=false;try{await navigator.clipboard.writeText(json());toast('Backup copied — paste it into a file named family.json')}catch{toast('Copy was blocked by the browser')}};
 $('#mImp').onclick=()=>{$('.menu').open=false;$('#fileImp').click()};
-$('#fileImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=sanitize(JSON.parse(await f.text()));const snap=clone(st);st=d;st.sample=false;sel=null;cur={};commit(snap);fitView(false);toast(`Imported ${Object.keys(st.people).length} people`)}catch{toast('That file isn’t a family tree backup')}};
+$('#fileImp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=sanitize(JSON.parse(await f.text()));const snap=clone(st);if(sync.be&&sync.be.kind==='cf'&&!st.sample){st={...st,people:{...st.people,...d.people},unions:{...st.unions,...d.unions}}}else st=d;st.sample=false;sel=null;cur={};commit(snap);fitView(false);toast(`Imported ${Object.keys(st.people).length} people`)}catch{toast('That file isn’t a family tree backup')}};
 $('#mPrint').onclick=()=>{$('.menu').open=false;fitView(false);setTimeout(()=>{try{window.print()}catch{toast('Printing isn’t available here')}},60)};
 $('#mReset').onclick=async()=>{$('.menu').open=false;if(!await ask('Remove everyone from the tree? You can still undo right after.','Start over'))return;const snap=clone(st);st={people:{},unions:{},sample:false,title:'Our family'};sel=null;commit(snap)};
 
@@ -806,14 +859,21 @@ function sample(){const P={},U={};const add=(k,name,gender,birth,death,dead)=>P[
   return{people:P,unions:U,sample:true,title:'The Hale family'}}
 (async()=>{let d=null,rec=null;
   try{rec=await idbGet()}catch{}
-  if(rec){try{if(rec.v===2){d=sanitize(rec.st);sync.base=rec.base&&typeof rec.base==='object'?rec.base:{};sync.bid=rec.bid||null}else d=sanitize(rec)}catch{d=null}}
-  if(!d&&!inClaude){try{const r=await fetch('family.json',{cache:'no-store'});if(r.ok){d=sanitize(await r.json());d.sample=false}}catch{}}
+  if(rec){try{if(rec.v===2){d=sanitize(rec.st);sync.base=rec.base&&typeof rec.base==='object'?rec.base:{};sync.bid=rec.bid||null;sync.cursor=+rec.cursor||0}else d=sanitize(rec)}catch{d=null}}
   st=d||sample();relayout();cur=JSON.parse(JSON.stringify(pos));paint();fitView(false);updUndo();
   if(inClaude){setSync('busy','Connecting…');let cdb=null;try{cdb=await Promise.race([window.claude.use('db'),sleep(25000).then(()=>null)])}catch{}
     if(!cdb)return setSync('off','Saved in this browser');
     try{const u=await window.claude.use('user');if(u&&typeof u.can==='function'&&await u.can('data.write')===false){sync.ro=true;document.body.classList.add('ro')}}catch{}
-    startBackend(dbBackend(cdb),'claude')}
-  else{const c=ghCfg();if(c&&c.token){setSync('busy','Connecting…');startGh(c)}else setSync('off','This device only · Set up sync')}
+    return startBackend(dbBackend(cdb),'claude')}
+  // a family link looks like https://site/#k=SECRET — remember it, then tidy the address bar
+  const m=/[#&]k=([\w-]{6,200})/.exec(location.hash);
+  if(m){try{localStorage.setItem('ft-key',m[1])}catch{}try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+  let key=m?m[1]:null;if(!key)try{key=localStorage.getItem('ft-key')}catch{}
+  const cf=await cfProbe(key);
+  if(cf==='ok'){sync.key=key;document.body.classList.add('cf');setSync('busy','Loading family tree…');return startBackend(cfBackend(key),'cf:'+location.host)}
+  if(cf==='locked'){setSync('warn','Family link needed');return show('#lock')}
+  if(!d){try{const r=await fetch('family.json',{cache:'no-store'});if(r.ok){st=sanitize(await r.json());st.sample=false;relayout();fitView(false)}}catch{}}
+  const c=ghCfg();if(c&&c.token){setSync('busy','Connecting…');startGh(c)}else setSync('off','This device only · Set up sync')
 })();
 }
 </script>
